@@ -1,0 +1,18 @@
+section { margin-block-end: 2rem; }
+.save-now { font-size: 1.1rem; }
+.save-now strong { font-size: 1.5rem; }
+.save-slab { background: var(--panel); border: 1px solid var(--line); border-top: 8px solid var(--danger); padding: 1rem; }
+.save-main { font-size: 1.2rem; font-weight: 700; }
+.save-tip { font-weight: 700; color: var(--enamel); }
+
+/* From the limit below to the limit above, with a mark where this home is. */
+.save-scale { position: relative; display: flex; justify-content: space-between; padding-top: 2.4rem; margin-bottom: 0.75rem; font-weight: 700; }
+.save-scale-bar { position: absolute; inset-inline: 0; top: 1rem; height: 1.1rem; background: var(--wall); border: 1px solid var(--line); border-inline-end: 6px solid var(--danger); }
+.save-scale-fill { display: block; height: 100%; background: var(--enamel); border-inline-end: 6px solid var(--bulb); box-sizing: content-box; max-width: calc(100% - 6px); }
+
+.save-ideas { margin: 0 0 1rem; padding: 0; list-style: none; counter-reset: rank; }
+.save-ideas li { counter-increment: rank; display: grid; grid-template-columns: 2rem 1fr; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
+.save-ideas li::before { content: counter(rank); font-size: 1.25rem; font-weight: 800; color: var(--enamel); }
+.save-ideas h3 { font-size: 1.1rem; margin: 0; }
+.save-ideas p { margin: 0; }
+.save-amount { font-size: 1.25rem; font-weight: 800; }

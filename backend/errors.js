@@ -9,6 +9,8 @@ export class ApiError extends Error {
 
 const BODY_ERRORS = {
   'entity.parse.failed': [400, 'BAD_INPUT', 'The request is not valid JSON.'],
+  'charset.unsupported': [415, 'BAD_TYPE', 'Please send JSON as UTF-8.'],
+  'encoding.unsupported': [415, 'BAD_TYPE', 'This compression is not supported.'],
   'entity.too.large': [413, 'TOO_LARGE', 'The request is too large.'],
 };
 
