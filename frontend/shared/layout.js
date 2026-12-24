@@ -37,7 +37,8 @@ for (const page of PAGES) {
 document.body.prepend(
   el('header', { className: 'site-header' },
     el('div', { className: 'site-header-row' },
-      el('a', { className: 'site-name', href: '/', textContent: 'Bijli Buddy' }),
+      el('a', { className: 'site-name', href: '/' },
+        el('img', { src: '/shared/icon.svg', alt: '' }), el('span', {}, 'Bijli ', el('b', { textContent: 'Buddy' }))),
       el('label', { className: 'site-lang' }, icon('globe'), select))));
 document.body.append(nav);
 
