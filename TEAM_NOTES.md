@@ -110,10 +110,9 @@ renderNoMatch(els.emptyResult, {
 ## Going online: Cloudflare Quick Tunnel (chosen by the human, 2026-12-25)
 The app runs on the laptop, and `cloudflared` gives it a public `https://….trycloudflare.com` address. No account needed.
 - **Limits:** works only while the laptop is awake and online with both programs running. A new tunnel may get a new address, so share the link late. Cloudflare says it is for testing, with no uptime guarantee.
-- **App:** port 3000 with `BEHIND_PROXY=1`. While `GEMINI_API_KEY` is set to empty, photo reading is off.
+- **App:** port 3000, photo reading on, 5 Gemini calls a minute (set by the human). In Git Bash: `BEHIND_PROXY=1 GEMINI_CALLS_PER_MINUTE=5 node --env-file=.env backend/server.js`. Restarting only the app keeps the address.
 - **Tunnel:** `var/cloudflared/cloudflared.exe` (2026.12.2, checksum checked). `var/` is not in Git; `creds.json` there is secret.
 - **If `cloudflared tunnel --url http://localhost:3000` times out** (it did on 2026-12-25): request the address with a direct POST to `https://api.trycloudflare.com/tunnel`, save its credentials in `creds.json`, then use `tunnel --url http://localhost:3000 run --credentials-file creds.json <id>`.
-- **Before photo reading goes on:** the human reads the real limits in Google AI Studio, and `GEMINI_CALLS_PER_MINUTE` is set below them.
 - **Visitor addresses:** only the last address in `X-Forwarded-For`, the one Cloudflare adds, is trusted. People on one Wi-Fi count as one visitor: 10 photos and 120 explanations a minute.
 - **Data:** nothing on the server has to survive a restart. Personal settings stay on each phone, and do not move from localhost to a new address.
 
