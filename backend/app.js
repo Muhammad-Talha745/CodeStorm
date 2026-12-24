@@ -24,8 +24,9 @@ async function loadSchedule(root, db) {
 export async function createApp({ db, gemini = null, root = ROOT, photoLimits = {}, behindProxy = process.env.BEHIND_PROXY === '1' }) {
   const app = express();
   app.disable('x-powered-by');
-  // Behind a host's proxy or tunnel every request comes from it, and it passes on the visitor's own address.
-  app.set('trust proxy', behindProxy);
+  // Behind a host's proxy or tunnel every request comes from it. It adds the visitor's real address at the end of
+  // X-Forwarded-For, so only that last one is used: anything before it could be made up by the visitor.
+  app.set('trust proxy', behindProxy ? 1 : false);
 
   app.use((req, res, next) => {
     res.set({

@@ -76,13 +76,13 @@ test('explanations fall back for zero, compound number words and currency symbol
   assert.deepEqual(accepted, []);
 });
 
-test('the explanation quota stops the nineteenth request before calling the provider', async t => {
+test('the explanation limit stops request 121 before calling the provider', async t => {
   let calls = 0;
   const post = await fakeApi(t, { explain: async () => { calls++; return {}; } });
-  for (let i = 1; i <= 19; i++) {
+  for (let i = 1; i <= 121; i++) {
     const response = await post('bill-explain', JSON.stringify({ numbers: { units: 0 }, language: 'en' }), 'application/json');
-    assert.equal(response.status, i === 19 ? 429 : 200);
+    assert.equal(response.status, i === 121 ? 429 : 200);
     await response.json();
   }
-  assert.equal(calls, 18);
+  assert.equal(calls, 120);
 });

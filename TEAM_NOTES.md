@@ -114,7 +114,7 @@ The app runs on the laptop, and `cloudflared` gives it a public `https://….try
 - **Tunnel:** `var/cloudflared/cloudflared.exe` (2026.12.2, checksum checked). `var/` is not in Git; `creds.json` there is secret.
 - **If `cloudflared tunnel --url http://localhost:3000` times out** (it did on 2026-12-25): request the address with a direct POST to `https://api.trycloudflare.com/tunnel`, save its credentials in `creds.json`, then use `tunnel --url http://localhost:3000 run --credentials-file creds.json <id>`.
 - **Before photo reading goes on:** the human reads the real limits in Google AI Studio, and `GEMINI_CALLS_PER_MINUTE` is set below them.
-- **Known gap:** through the tunnel a visitor can fake an address and avoid the per-visitor limit. The shared Gemini limit still holds.
+- **Visitor addresses:** only the last address in `X-Forwarded-For`, the one Cloudflare adds, is trusted. People on one Wi-Fi count as one visitor: 10 photos and 120 explanations a minute.
 - **Data:** nothing on the server has to survive a restart. Personal settings stay on each phone, and do not move from localhost to a new address.
 
 ## Shared Gemini limit (done, both approved)

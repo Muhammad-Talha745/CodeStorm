@@ -41,6 +41,7 @@ const T = {
     busy: { en: 'The photo reader is busy. Type the numbers below, or try again in a minute.', ur: 'تصویر پڑھنے والا نظام مصروف ہے۔ نیچے نمبر خود لکھیں، یا ایک منٹ بعد دوبارہ کوشش کریں۔', roman: 'Photo parhne wala system masroof hai. Neechay number khud likhein, ya ek minute baad dobara koshish karein.' },
     empty: { en: 'Write at least one number.', ur: 'کم از کم ایک نمبر لکھیں۔', roman: 'Kam az kam ek number likhein.' },
     fix: { en: 'Please correct the boxes marked in red.', ur: 'سرخ خانے درست کریں۔', roman: 'Laal khanay theek karein.' },
+    explainBusy: { en: 'The explanations are busy. Wait a minute, then press "Change the numbers" and confirm them again. Your numbers are shown below.', ur: 'وضاحت کا نظام مصروف ہے۔ ایک منٹ رکیں، پھر "نمبر بدلیں" دبا کر نمبروں کی دوبارہ تصدیق کریں۔ آپ کے نمبر نیچے ہیں۔', roman: 'Wazahat ka system masroof hai. Ek minute rukein, phir "Number badlein" daba kar number dobara confirm karein. Aap ke number neechay hain.' },
     explain: { en: 'The explanations did not load. Check your internet. Your numbers are shown below.', ur: 'وضاحت لوڈ نہیں ہوئی۔ انٹرنیٹ دیکھیں۔ آپ کے نمبر نیچے ہیں۔', roman: 'Wazahat load nahi hui. Internet dekhein. Aap ke number neechay hain.' },
   },
   over: {
@@ -304,19 +305,21 @@ async function explain() {
   const mine = ++turn;
   explained = null;
   message = null;
+  let problem = T.errors.explain;
   renderTexts();
   try {
     const res = await fetch('/api/bill-explain', {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ numbers, language: getLang() }), signal: AbortSignal.timeout(30_000),
     });
+    if (res.status === 429) problem = T.errors.explainBusy;
     if (!res.ok) throw new Error(res.status);
     const body = await res.json();
     if (mine !== turn) return;
     explained = body;
   } catch {
     if (mine !== turn) return;
-    message = T.errors.explain;
+    message = problem;
   }
   renderTexts();
 }

@@ -43,8 +43,11 @@ async function within(ms, res, call) {
   }
 }
 
-/** `gemini` is null when there is no key: reading photos is off, and explanations use the ready-made text. */
-export function createBillPhotoRouter({ gemini, timeoutMs = 20_000, perMinute = 6, perMinuteForAll = 30 }) {
+/**
+ * `gemini` is null when there is no key: reading photos is off, and explanations use the ready-made text.
+ * People on one Wi-Fi share one address, so the limits for an address leave room for a group. gemini.js protects the key.
+ */
+export function createBillPhotoRouter({ gemini, timeoutMs = 20_000, perMinute = 10, perMinuteForAll = 30, explainPerMinute = 120 }) {
   const router = express.Router();
 
   router.post('/bill-photo',
@@ -79,7 +82,7 @@ export function createBillPhotoRouter({ gemini, timeoutMs = 20_000, perMinute = 
       res.json({ numbers });
     });
 
-  router.post('/bill-explain', limitTo(perMinute * 3), async (req, res) => {
+  router.post('/bill-explain', limitTo(explainPerMinute), async (req, res) => {
     const { numbers, language } = req.body ?? {};
     if (!LANGUAGES.includes(language)) throw new ApiError(400, 'BAD_INPUT', 'Language must be en, ur or roman.');
     if (!numbers || typeof numbers !== 'object' || Array.isArray(numbers)) throw new ApiError(400, 'BAD_INPUT', 'Please send the numbers.');

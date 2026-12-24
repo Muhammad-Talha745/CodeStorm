@@ -126,7 +126,7 @@ test('only BEHIND_PROXY=1 enables proxy trust by default', async () => {
       const db = openDb(':memory:');
       try {
         const app = await createApp({ db });
-        assert.equal(app.get('trust proxy'), value === '1', String(value));
+        assert.equal(app.get('trust proxy'), value === '1' ? 1 : false, String(value));
       } finally {
         db.close();
       }
@@ -144,6 +144,14 @@ test('behind a proxy each visitor has their own limit, and there is one for ever
   await run(createFakeGemini(), async ({ photo }) => assert.deepEqual(await codes(photo, ['1.1.1.1', '2.2.2.2', '3.3.3.3']), [422, 422, 429]), { perMinuteForAll: 2 }, { behindProxy: true });
   await run(createFakeGemini(), async ({ photo }) => assert.deepEqual(await codes(photo, ['1.1.1.1', '2.2.2.2']), [422, 429]), { perMinute: 1 }, { behindProxy: false });
 });
+
+test('a made-up address in front of the real one does not give a visitor more tries', () => run(createFakeGemini(), async ({ photo }) => {
+  const codes = [];
+  for (const address of ['9.9.9.1, 1.1.1.1', '9.9.9.2, 1.1.1.1', '9.9.9.2, 2.2.2.2']) {
+    codes.push((await photo(jpeg(), { 'X-Fake-Reply': 'notbill', 'X-Forwarded-For': address })).status);
+  }
+  assert.deepEqual(codes, [422, 429, 422]);
+}, { perMinute: 1 }, { behindProxy: true }));
 
 test('explanations refuse bad input', () => run(null, async ({ explain }) => {
   for (const data of [{}, { numbers: sample }, { numbers: sample, language: 'fr' }, { numbers: [], language: 'en' }, { numbers: {}, language: 'en' },
