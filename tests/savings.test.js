@@ -113,3 +113,13 @@ test('a home with nothing to cut gets a warning but no suggestion', () => {
   assert.equal(slabWarning(home, appliances, tariff).index, -1);
   assert.deepEqual(cuttable({ ...home, items: [{ id: 'led', watts: 12, count: 1, hours: 0 }] }, appliances), []);
 });
+
+test('a short use still gets an idea: half of 6 minutes', () => {
+  const ideas = savingIdeas({ ...homeWith(0), items: [{ id: 'iron', watts: 1000, count: 1, hours: 0.1 }] }, appliances, tariff);
+  assert.deepEqual(ideas.map((i) => i.minutes), [3]);
+});
+
+test('288 units from a 960 W AC: 183 minutes is the least that reaches 200', () => {
+  const home = { ...homeWith(0), items: [{ id: 'ac', watts: 960, count: 1, hours: 10 }] };
+  assert.equal(minutesToReach(home, 0, 200), 183);
+});

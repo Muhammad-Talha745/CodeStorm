@@ -15,9 +15,13 @@ const withItem = (home, index, change) => ({
 export const withCut = (home, index, minutes) =>
   withItem(home, index, { hours: Math.max(0, home.items[index].hours - minutes / 60) });
 
-/** Never suggests more than half of the use, in steps of 5 minutes. */
+/** Half of the daily use in whole minutes, the most we ever suggest cutting. The tiny extra absorbs rounding: 4.1 hours is 123. */
+const halfMinutes = (hours) => Math.floor(hours * 30 + 1e-6);
+
+/** Steps of 5 minutes, unless the appliance is used too little for that. */
 function cutMinutes(hours, wanted) {
-  return Math.min(wanted, Math.floor((hours * 60) / 2 / 5) * 5);
+  const half = halfMinutes(hours);
+  return Math.min(wanted, half < 5 ? half : Math.floor(half / 5) * 5);
 }
 
 /**
@@ -73,7 +77,7 @@ export function slabStatus(home, tariff) {
  * Returns null when that would take more than half of its use.
  */
 export function minutesToReach(home, index, limit) {
-  const most = Math.floor((home.items[index].hours * 60) / 2);
+  const most = halfMinutes(home.items[index].hours);
   const reached = (minutes) => roundUnits(homeUnits(withCut(home, index, minutes).items, home.days)) <= limit;
   for (let minutes = 0; minutes <= most; minutes += 1) if (reached(minutes)) return minutes;
   return null;
@@ -96,7 +100,7 @@ export function easiestToCut(home, appliances, limit) {
 /** Indexes of appliances whose use can be cut by at least one minute. */
 export function cuttable(home, appliances) {
   const canCut = new Set(appliances.filter((a) => a.cut).map((a) => a.id));
-  return home.items.flatMap((item, i) => (canCut.has(item.id) && item.hours * 60 >= 2 ? [i] : []));
+  return home.items.flatMap((item, i) => (canCut.has(item.id) && halfMinutes(item.hours) >= 1 ? [i] : []));
 }
 
 /**
@@ -105,7 +109,7 @@ export function cuttable(home, appliances) {
  */
 export function cutTip(home, index, limit, tariff) {
   const needed = limit === null ? null : minutesToReach(home, index, limit);
-  const minutes = needed ?? Math.min(20, Math.floor((home.items[index].hours * 60) / 2));
+  const minutes = needed ?? Math.min(20, halfMinutes(home.items[index].hours));
   const bill = billFor(withCut(home, index, minutes), tariff);
   return { minutes, reaches: needed !== null, bill, saves: billFor(home, tariff).total - bill.total };
 }

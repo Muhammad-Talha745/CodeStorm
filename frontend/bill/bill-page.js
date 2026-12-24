@@ -2,7 +2,7 @@ import { calculateBill, homeUnits, isOutOfDate, itemUnits, karachiToday, roundUn
 import { emptyHome, isValid, loadHome, saveHome } from '/shared/home.js';
 import { onLangChange, pick } from '/shared/lang.js';
 import { slabWarning } from '/shared/savings.js';
-import { bdi, el, slabLine, tipLine } from '/shared/slab-text.js';
+import { bdi, el, itemName, slabLine, tipLine } from '/shared/slab-text.js';
 
 const T = {
   watts: { en: 'Watts (typical)', ur: 'واٹ (اندازاً)', roman: 'Watts (andazan)' },
@@ -114,7 +114,7 @@ function start(tariff, { appliances, sample }) {
 
   function renderItems() {
     $('items').replaceChildren(...home.items.map((item, index) => {
-      const name = pick(byId.get(item.id));
+      const name = itemName(home, index, appliances);
       const units = el('span', { className: 'quiet bill-item-units' });
       const fields = ['count', 'hours', 'watts'].map((field) => {
         const input = el('input', { type: 'number', step: field === 'count' ? 1 : 'any', min: field === 'hours' ? 0 : 1 });
@@ -171,7 +171,7 @@ function start(tariff, { appliances, sample }) {
   function renderSlab() {
     const { kind, limit, status, index } = slabWarning(home, appliances, tariff);
     $('slab-main').replaceChildren(...slabLine(kind, status));
-    $('slab-tip').replaceChildren(...(index === -1 ? [] : tipLine(home, index, limit, pick(byId.get(home.items[index].id)), tariff)));
+    $('slab-tip').replaceChildren(...tipLine(home, index, limit, index === -1 ? '' : itemName(home, index, appliances), tariff));
   }
 
   function renderBreakdown({ units, className, slab, lines, total }) {

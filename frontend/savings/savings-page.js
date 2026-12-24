@@ -2,7 +2,7 @@ import { isOutOfDate, karachiToday, rupees } from '/shared/bill.js';
 import { loadHome } from '/shared/home.js';
 import { onLangChange, pick } from '/shared/lang.js';
 import { billFor, cuttable, savingIdeas, slabWarning } from '/shared/savings.js';
-import { bdi, el, fill, slabLine, tipLine } from '/shared/slab-text.js';
+import { bdi, el, fill, itemName, reachLine, slabLine, tipLine } from '/shared/slab-text.js';
 
 const T = {
   now: { en: 'Estimate now: {rs} for {units} units in {days} days', ur: 'ابھی کا اندازہ: {days} دن میں {units} یونٹ کے {rs}', roman: 'Abhi ka andaza: {days} din mein {units} units ke {rs}' },
@@ -37,7 +37,7 @@ function start(tariff, appliances) {
     $('empty').hidden = false;
     return;
   }
-  const nameOf = (index) => pick(byId.get(home.items[index].id));
+  const nameOf = (index) => (index === -1 ? '' : itemName(home, index, appliances));
   const bill = billFor(home, tariff);
   const warning = slabWarning(home, appliances, tariff);
   const ideas = savingIdeas(home, appliances, tariff);
@@ -55,7 +55,12 @@ function start(tariff, appliances) {
   }
 
   function renderTip() {
-    if (chosen !== -1) $('tip').replaceChildren(...tipLine(home, chosen, warning.limit, nameOf(chosen), tariff));
+    const { kind, limit, status } = warning;
+    $('tip').replaceChildren(...tipLine(home, chosen, limit, nameOf(chosen), tariff));
+    // When the next limit is nearer, the one below is a second, harder goal.
+    const lower = kind === 'next' && status.over;
+    $('slab-reach').hidden = !lower;
+    if (lower) $('slab-reach').replaceChildren(...reachLine(home, chosen, lower.limit, nameOf(chosen), tariff));
   }
 
   function renderSlab() {
@@ -65,7 +70,7 @@ function start(tariff, appliances) {
     $('slab-other').hidden = !other;
     if (other) $('slab-other').replaceChildren(...slabLine(other, status));
     $('protected-note').hidden = home.history !== 'protected';
-    $('tip-box').hidden = chosen === -1;
+    $('tip-field').hidden = chosen === -1;
     $('tip-choice').replaceChildren(...choices.map((index) => el('option', { value: index, textContent: nameOf(index) })));
     $('tip-choice').value = chosen;
     renderTip();
