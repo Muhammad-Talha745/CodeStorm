@@ -1,0 +1,217 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { test } from 'node:test';
+import { createApp } from '../backend/app.js';
+import { checkedText, factsAbout, LANGUAGES, readyText } from '../backend/bill-photo/explain.js';
+import { createFakeGemini } from '../backend/bill-photo/fake.js';
+import { createGemini } from '../backend/bill-photo/gemini.js';
+import { jpegSize } from '../backend/bill-photo/jpeg.js';
+import { cleanNumbers, FIELDS } from '../frontend/shared/bill-numbers.js';
+import { openDb } from '../backend/db.js';
+import { toBox } from '../frontend/photo/cover.js';
+import { calculateBill } from '../frontend/shared/bill.js';
+import { compareTotal, justOverSlab } from '../frontend/shared/bill-check.js';
+
+const { numbers: sample } = JSON.parse(readFileSync(new URL('../frontend/photo/sample.json', import.meta.url)));
+
+/** Just enough of a JPEG for its size to be read. */
+const jpeg = (width = 800, height = 1200) => {
+  const size = Buffer.alloc(19);
+  size.writeUInt16BE(0xffc0, 0); size.writeUInt16BE(17, 2); size[4] = 8;
+  size.writeUInt16BE(height, 5); size.writeUInt16BE(width, 7);
+  return Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 4, 1, 2]), size]);
+};
+
+async function run(gemini, fn, photoLimits) {
+  const server = (await createApp({ db: openDb(':memory:'), gemini, photoLimits: { perMinute: 100, ...photoLimits } })).listen(0);
+  await new Promise((resolve) => server.once('listening', resolve));
+  const call = async (path, init) => {
+    const res = await fetch(`http://127.0.0.1:${server.address().port}${path}`, init);
+    return { status: res.status, body: await res.json() };
+  };
+  try {
+    await fn({
+      get: call,
+      photo: (body = jpeg(), headers = {}) => call('/api/bill-photo', { method: 'POST', body, headers: { 'content-type': 'image/jpeg', ...headers } }),
+      explain: (data) => call('/api/bill-explain', { method: 'POST', body: JSON.stringify(data), headers: { 'content-type': 'application/json' } }),
+    });
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+}
+/** Runs with console.error replaced, and returns what it was given. */
+async function quietly(fn) {
+  const real = console.error;
+  const said = [];
+  console.error = (...args) => said.push(args.join(' '));
+  try { await fn(); } finally { console.error = real; }
+  return said.join('\n');
+}
+
+test('without a key: photo reading is off, explanations still work', () => run(null, async ({ get, photo, explain }) => {
+  const config = (await get('/api/config')).body;
+  assert.equal(config.photoEnabled, false);
+  assert.equal(config.photoFake, false);
+  const off = await photo();
+  assert.deepEqual([off.status, off.body.error.code], [503, 'PHOTO_OFF']);
+  for (const language of LANGUAGES) {
+    const { status, body } = await explain({ numbers: sample, language });
+    assert.equal(status, 200);
+    assert.equal(body.source, 'builtin');
+    assert.deepEqual(body.lines.map((l) => l.field), Object.keys(FIELDS));
+    for (const { field, text } of body.lines) assert.equal(text, readyText(field, language));
+  }
+}));
+
+test('fake Gemini gives the sample numbers and says it is fake', () => run(createFakeGemini(), async ({ get, photo }) => {
+  assert.equal((await get('/api/config')).body.photoFake, true);
+  assert.deepEqual(await photo(), { status: 200, body: { numbers: sample } });
+  const partly = (await photo(jpeg(), { 'X-Fake-Reply': 'partly' })).body.numbers;
+  assert.deepEqual([partly.units, partly.fuel, partly.quarterly, partly.total], [201, null, null, null]);
+}));
+
+test('each failure gives a clear code and nothing private is logged', async () => {
+  const said = await quietly(() => run(createFakeGemini(), async ({ photo }) => {
+    for (const [reply, status, code] of [['notbill', 422, 'NOT_A_BILL'], ['fail', 502, 'PHOTO_FAILED'], ['busy', 429, 'TOO_MANY'], ['slow', 502, 'PHOTO_FAILED']]) {
+      const { status: got, body } = await photo(jpeg(), { 'X-Fake-Reply': reply });
+      assert.deepEqual([got, body.error.code], [status, code], reply);
+    }
+  }, { timeoutMs: 900 }));
+  assert.doesNotMatch(said, /Fake failure|Fake limit|201/);
+});
+
+test('only real JPEG photos of a sensible size are sent on', async () => {
+  let calls = 0;
+  await run({ readBill: async () => { calls += 1; return { isBill: true, units: 5 }; } }, async ({ photo }) => {
+    const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+    assert.equal((await photo(png)).status, 400);
+    assert.equal((await photo(png, { 'content-type': 'image/png' })).status, 415);
+    assert.equal((await photo('')).status, 400);
+    assert.equal((await photo(jpeg(6000, 6000))).status, 413);
+    assert.equal((await photo(Buffer.concat([jpeg(), Buffer.alloc(5.1 * 1024 * 1024)]))).status, 413);
+    assert.equal(calls, 0);
+    assert.equal((await photo()).body.numbers.units, 5);
+  });
+});
+
+test('strange replies become empty fields or a clear error', async () => {
+  for (const [reply, status] of [[null, 422], [{}, 422], [[], 422], [{ isBill: true }, 422], [{ isBill: 'true', units: 5 }, 422], [{ isBill: false, units: 5 }, 422], [{ isBill: true, units: -5, total: '900', gst: 10 }, 200]]) {
+    await run({ readBill: async () => reply }, async ({ photo }) => {
+      const { status: got, body } = await photo();
+      assert.equal(got, status, JSON.stringify(reply));
+      if (got === 200) assert.deepEqual([body.numbers.units, body.numbers.total, body.numbers.gst], [null, null, 10]);
+    });
+  }
+});
+
+test('too many tries are slowed down', () => run(createFakeGemini(), async ({ photo }) => {
+  const codes = [];
+  for (let i = 0; i < 3; i++) codes.push((await photo(jpeg(), { 'X-Fake-Reply': 'notbill' })).status);
+  assert.deepEqual(codes, [422, 422, 429]);
+}, { perMinute: 2 }));
+
+test('explanations refuse bad input', () => run(null, async ({ explain }) => {
+  for (const data of [{}, { numbers: sample }, { numbers: sample, language: 'fr' }, { numbers: [], language: 'en' }, { numbers: {}, language: 'en' },
+    { numbers: { units: '201' }, language: 'en' }, { numbers: { units: 5, energy: -1 }, language: 'en' }, { numbers: { billMonth: '2026-13' }, language: 'en' }]) {
+    assert.equal((await explain(data)).status, 400, JSON.stringify(data));
+  }
+}));
+
+test('Gemini explains without seeing a number, and bad lines are replaced one by one', async () => {
+  let asked;
+  const good = 'This pays for the electricity you used this month.';
+  const gemini = { explain: async (input) => { asked = input; return { energy: good, fixed: 'You pay Rs 700 every month for this.', total: 7 }; } };
+  await run(gemini, async ({ explain }) => {
+    const { body } = await explain({ numbers: { energy: 6653.1, fixed: 700, fuel: -50, total: 10536 }, language: 'en' });
+    assert.equal(body.source, 'gemini');
+    assert.deepEqual(body.lines, [
+      { field: 'energy', text: good }, { field: 'fixed', text: readyText('fixed', 'en') },
+      { field: 'fuel', text: readyText('fuel', 'en') }, { field: 'total', text: readyText('total', 'en') }]);
+  });
+  assert.doesNotMatch(JSON.stringify(asked), /\d/);
+  assert.deepEqual(asked.facts, ['fuel is a credit that lowers this bill', 'energy is the largest charge']);
+});
+
+test('if Gemini cannot explain, the ready-made text is shown', async () => {
+  await quietly(async () => {
+    for (const explainBadly of [async () => { throw new Error('no'); }, () => new Promise(() => {}), async () => null]) {
+      await run({ explain: explainBadly }, async ({ explain }) => {
+        const { status, body } = await explain({ numbers: sample, language: 'ur' });
+        assert.deepEqual([status, body.source, body.lines.length], [200, 'builtin', 11]);
+      }, { timeoutMs: 200 });
+    }
+  });
+});
+
+test('text with a number or in the wrong script is thrown away', () => {
+  for (const text of ['You pay 700 rupees here.', 'یہ ۷۰۰ روپے کا چارج ہے۔', 'This is eighteen percent tax.', 'short', 'x'.repeat(301), null, 5]) {
+    for (const language of LANGUAGES) assert.equal(checkedText(text, language), null, String(text));
+  }
+  assert.equal(checkedText(readyText('duty', 'ur'), 'en'), null);
+  assert.equal(checkedText(readyText('duty', 'en'), 'ur'), null);
+  for (const field of Object.keys(FIELDS)) for (const language of LANGUAGES) assert.doesNotMatch(readyText(field, language), /\p{N}/u);
+});
+
+test('the real client sends what Google documents, once, and reads its answer', async () => {
+  const seen = [];
+  let status = 200;
+  const google = createServer((req, res) => {
+    let body = '';
+    req.on('data', (d) => { body += d; }).on('end', () => {
+      seen.push({ url: req.url, body: JSON.parse(body) });
+      res.writeHead(status, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(status === 200
+        ? { id: 'x', status: 'completed', steps: [{ type: 'model_output', content: [{ type: 'text', text: JSON.stringify({ isBill: true, units: 201 }) }] }] }
+        : { error: { message: 'limit', code: status } }));
+    });
+  }).listen(0);
+  await new Promise((resolve) => google.once('listening', resolve));
+  try {
+    const gemini = createGemini({ apiKey: 'not-a-real-key', baseUrl: `http://127.0.0.1:${google.address().port}` });
+    assert.deepEqual(await gemini.readBill(jpeg()), { isBill: true, units: 201 });
+    const { body } = seen[0];
+    assert.deepEqual([body.model, body.store, body.response_format.mime_type], ['gemini-helium', false, 'application/json']);
+    assert.deepEqual(body.input[1], { type: 'image', data: jpeg().toString('base64'), mime_type: 'image/jpeg' });
+    status = 429;
+    await assert.rejects(gemini.readBill(jpeg()), (err) => err.status === 429);
+    assert.equal(seen.length, 2);
+  } finally {
+    google.closeAllConnections();
+    google.close();
+  }
+});
+
+test('the sample bill matches our own rates, its picture and its own total', () => {
+  const tariff = JSON.parse(readFileSync(new URL('../frontend/data/tariff.json', import.meta.url)));
+  const { lines, total } = calculateBill({ units: 201, kw: 2, history: 'none', phase: 'single' }, tariff);
+  for (const name of ['energy', 'fixed', 'fuel', 'quarterly', 'surcharge', 'duty', 'gst']) assert.ok(Math.abs(lines[name] - sample[name]) < 0.01, name);
+  assert.ok(Math.abs(total - sample.total) < 0.02);
+  const svg = readFileSync(new URL('../frontend/photo/sample-bill.svg', import.meta.url), 'utf8');
+  for (const name of ['energy', 'fuel', 'quarterly', 'surcharge', 'duty', 'gst', 'total']) assert.ok(svg.includes(sample[name].toLocaleString('en-US', { minimumFractionDigits: 2 })), name);
+  assert.match(svg, /SAMPLE electricity bill/);
+});
+
+test('helpers handle odd input', () => {
+  assert.deepEqual(jpegSize(jpeg(800, 1200)), { width: 800, height: 1200 });
+  for (const bad of [null, Buffer.alloc(0), Buffer.from([0xff, 0xd8]), Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0]), jpeg(0, 5)]) assert.equal(jpegSize(bad), null);
+  assert.ok(Object.values(cleanNumbers(undefined)).every((v) => v === null));
+  assert.deepEqual(factsAbout(cleanNumbers({})), []);
+});
+
+test('our own sums on a bill: total check and just over a slab', () => {
+  const tariff = JSON.parse(readFileSync(new URL('../frontend/data/tariff.json', import.meta.url)));
+  assert.equal(compareTotal(sample).matches, true);
+  assert.equal(compareTotal({ ...sample, total: 12000 }).matches, false);
+  assert.equal(compareTotal({ ...sample, gst: null }), null);
+  assert.deepEqual(justOverSlab(201, tariff), { over: 1, limit: 200 });
+  for (const units of [null, 0, 1, 100, 200, 221]) assert.equal(justOverSlab(units, tariff), null, String(units));
+  assert.deepEqual(justOverSlab(701, tariff), { over: 1, limit: 700 });
+});
+
+test('covering boxes are whole pixels inside the photo, from any drag direction', () => {
+  const size = { width: 100, height: 200 };
+  assert.deepEqual(toBox({ x: 50.4, y: 60.6 }, { x: 10.6, y: 20.2 }, size), { x: 10, y: 20, w: 41, h: 41 });
+  assert.deepEqual(toBox({ x: -5, y: -5 }, { x: 500, y: 500 }, size), { x: 0, y: 0, w: 100, h: 200 });
+});

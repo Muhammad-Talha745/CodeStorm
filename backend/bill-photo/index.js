@@ -1,0 +1,88 @@
+import express from 'express';
+import { ApiError } from '../errors.js';
+import { checkedText, factsAbout, LANGUAGES, linesToExplain, readyText } from './explain.js';
+import { jpegSize } from './jpeg.js';
+import { cleanNumbers, wrongFields } from '../../frontend/shared/bill-numbers.js';
+
+const MAX_PIXELS = 25_000_000;
+
+/** Allows `max` requests a minute from one address. */
+function limitTo(max) {
+  const seen = new Map();
+  return (req, res, next) => {
+    const now = Date.now();
+    for (const [ip, times] of seen) if (times.at(-1) <= now - 60_000) seen.delete(ip);
+    const times = (seen.get(req.ip) ?? []).filter((t) => t > now - 60_000);
+    if (times.length >= max) throw new ApiError(429, 'TOO_MANY', 'Too many tries. Please wait a minute.');
+    seen.set(req.ip, [...times, now]);
+    next();
+  };
+}
+
+/** Stops waiting after `ms`, whatever the call itself does. */
+function within(ms, promise) {
+  let timer;
+  const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Timed out')), ms); });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+
+/** `gemini` is null when there is no key: reading photos is off, and explanations use the ready-made text. */
+export function createBillPhotoRouter({ gemini, timeoutMs = 20_000, perMinute = 6 }) {
+  const router = express.Router();
+
+  router.post('/bill-photo',
+    (req, res, next) => {
+      if (!gemini) throw new ApiError(503, 'PHOTO_OFF', 'Reading photos is switched off. Please type the numbers.');
+      next();
+    },
+    limitTo(perMinute),
+    express.raw({ type: 'image/jpeg', limit: '5mb' }),
+    async (req, res) => {
+      if (!req.is('image/jpeg')) throw new ApiError(415, 'BAD_TYPE', 'Please send a JPEG photo.');
+      const size = jpegSize(req.body);
+      if (!size) throw new ApiError(400, 'BAD_INPUT', 'This photo cannot be opened.');
+      if (size.width * size.height > MAX_PIXELS) throw new ApiError(413, 'TOO_LARGE', 'This photo is too large.');
+
+      let reply;
+      try {
+        reply = await within(timeoutMs, gemini.readBill(req.body, gemini.isFake ? req.get('X-Fake-Reply') : undefined));
+      } catch (err) {
+        // Only the kind of error: its message could hold part of a reply.
+        console.error('Gemini could not read a photo:', err?.name, err?.status ?? '');
+        if (err?.status === 429) throw new ApiError(429, 'TOO_MANY', 'The photo reader is busy. Please try later.');
+        throw new ApiError(502, 'PHOTO_FAILED', 'The photo could not be read. Please type the numbers.');
+      }
+      const numbers = cleanNumbers(reply);
+      if (reply?.isBill !== true || Object.values(numbers).every((value) => value === null)) {
+        throw new ApiError(422, 'NOT_A_BILL', 'We could not find electricity bill numbers in this photo.');
+      }
+      res.json({ numbers });
+    });
+
+  router.post('/bill-explain', limitTo(perMinute * 3), async (req, res) => {
+    const { numbers, language } = req.body ?? {};
+    if (!LANGUAGES.includes(language)) throw new ApiError(400, 'BAD_INPUT', 'Language must be en, ur or roman.');
+    if (!numbers || typeof numbers !== 'object' || Array.isArray(numbers)) throw new ApiError(400, 'BAD_INPUT', 'Please send the numbers.');
+    const wrong = wrongFields(numbers);
+    if (wrong.length > 0) throw new ApiError(400, 'BAD_INPUT', `Please check: ${wrong.join(', ')}.`);
+    const clean = cleanNumbers(numbers);
+    const fields = linesToExplain(clean);
+    if (fields.length === 0) throw new ApiError(400, 'BAD_INPUT', 'Please send at least one number.');
+
+    let written = {};
+    if (gemini && !gemini.isFake) {
+      try {
+        written = (await within(timeoutMs, gemini.explain({ fields, facts: factsAbout(clean), language }))) ?? {};
+      } catch (err) {
+        console.error('Gemini could not explain a bill:', err?.name, err?.status ?? '');
+      }
+    }
+    const checked = fields.map((field) => ({ field, text: checkedText(written[field], language) }));
+    res.json({
+      lines: checked.map(({ field, text }) => ({ field, text: text ?? readyText(field, language) })),
+      source: checked.some(({ text }) => text !== null) ? 'gemini' : 'builtin',
+    });
+  });
+
+  return router;
+}

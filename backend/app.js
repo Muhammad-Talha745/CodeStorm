@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import express from 'express';
+import { createBillPhotoRouter } from './bill-photo/index.js';
 import { ApiError, errorHandler } from './errors.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -19,8 +20,8 @@ async function loadSchedule(root, db) {
   }
 }
 
-/** `root` is only changed by tests. */
-export async function createApp({ db, root = ROOT }) {
+/** `gemini` reads bill photos; null switches that off. `root` and `photoLimits` are only changed by tests. */
+export async function createApp({ db, gemini = null, root = ROOT, photoLimits = {} }) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -40,7 +41,8 @@ export async function createApp({ db, root = ROOT }) {
   app.use('/api', express.json({ limit: '100kb' }));
   app.get('/api/health', (req, res) => res.json({ ok: true }));
   app.get('/api/config', (req, res) =>
-    res.json({ photoEnabled: false, scheduleEnabled: schedule !== null }));
+    res.json({ photoEnabled: gemini !== null, photoFake: gemini?.isFake === true, scheduleEnabled: schedule !== null }));
+  app.use('/api', createBillPhotoRouter({ gemini, ...photoLimits }));
   app.use('/api/schedule', schedule ?? (() => {
     throw new ApiError(503, 'SCHEDULE_OFF', 'The load-shedding schedule is not ready yet.');
   }));

@@ -48,6 +48,8 @@ Our code does every sum, on the phone, in `frontend/shared/bill.js`. Rates live 
 4. Gemini reads the numbers. The user checks and corrects them; unread numbers stay empty.
 5. Gemini writes a simple explanation for each named line, without any numbers; text with a number in it is thrown away. Our code puts the corrected numbers beside each line, so labels and amounts cannot be mixed up. If Gemini fails or takes over 20 seconds, our own ready-made text is shown.
 
+`npm run start:fake` uses a stand-in instead of Gemini, for building and testing without a key. The page says "Test mode".
+
 **The demo uses a made-up bill, labelled "Sample", never a real one.** Without a key or internet to Google, everything except photo reading still works.
 
 ## Branches
@@ -61,7 +63,7 @@ Our code does every sum, on the phone, in `frontend/shared/bill.js`. Rates live 
 backend/   server.js  app.js  db.js  errors.js  bill-photo/     Claude
 backend/schedule/                                               TEAMMATE
 frontend/  index.html  bill/  savings/  photo/                  Claude
-frontend/shared/  app.css  layout.js  lang.js  bill.js          Claude
+frontend/shared/  app.css  layout.js  lang.js  bill.js  ...     Claude
 frontend/data/    tariff.json  appliances.json                  Claude
 frontend/schedule/                                              TEAMMATE
 tests/  (Auditor)      tests/schedule/                          TEAMMATE
@@ -111,10 +113,10 @@ Errors are always `{ "error": { "code", "message" } }`. There is no login.
 | Route | Input | Success | Errors |
 |---|---|---|---|
 | `GET /api/health` | | `{ ok: true }` | |
-| `GET /api/config` | | `{ photoEnabled, scheduleEnabled }` | |
+| `GET /api/config` | | `{ photoEnabled, photoFake, scheduleEnabled }` | |
 | `GET /api/schedule/areas` | | `{ areas: [{ id, name, nameUr, grid }] }` | 503 |
 | `GET /api/schedule?area=ID` | area id | `{ area, slots: [{ days: [0-6], start, end }], validFrom, validTo, source, updatedAt, isSample }` | 400, 404, 503 |
-| `POST /api/bill-photo` | raw JPEG, PNG or WebP, 5 MB at most | `{ numbers: { units, sanctionedLoadKw, billMonth, energy, fixed, fuel, quarterly, surcharge, duty, gst, total } }`, each may be `null` | 400, 413, 415, 422 `NOT_A_BILL`, 429, 502, 503 `PHOTO_OFF` |
+| `POST /api/bill-photo` | raw JPEG, 5 MB at most (the page always makes one) | `{ numbers: { units, sanctionedLoadKw, billMonth, energy, fixed, fuel, quarterly, surcharge, duty, gst, total } }`, each may be `null` | 400, 413, 415, 422 `NOT_A_BILL`, 429, 502, 503 `PHOTO_OFF` |
 | `POST /api/bill-explain` | `{ numbers, language: "en" \| "ur" \| "roman" }` | `{ lines: [{ field, text }], source: "gemini" \| "builtin" }` | 400, 429 |
 
 Days: 0 is Sunday. Times are Karachi time, `HH:MM`; an `end` earlier than `start` means the next day (Sunday 23:00 to 01:00 ends on Monday), and `end` equal to `start` is not allowed. `validFrom` and `validTo` are dates, `YYYY-MM-DD`. After `validTo` the page says the schedule is out of date. `validTo` may be `null`, because K-Electric gives no end date; then the page shows the start date and a link to check K-Electric for a newer schedule. `billMonth` is `YYYY-MM`. Amounts are rupees; `fuel` and `quarterly` may be negative.

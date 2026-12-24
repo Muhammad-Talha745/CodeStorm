@@ -4,6 +4,7 @@ const PAGES = [
   { href: '/', en: 'Home', ur: 'ہوم', roman: 'Home' },
   { href: '/bill/', en: 'Bill', ur: 'بل', roman: 'Bill' },
   { href: '/savings/', en: 'Save', ur: 'بچت', roman: 'Bachat' },
+  { href: '/photo/', en: 'Understand', ur: 'بل سمجھیں', roman: 'Samjhein' },
   { href: '/schedule/', en: 'Load-shedding', ur: 'لوڈ شیڈنگ', roman: 'Load-shedding', needs: 'scheduleEnabled' },
 ];
 

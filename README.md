@@ -24,13 +24,15 @@ npm start
 
 Open http://localhost:3000. Run the tests with `npm test`.
 
+**Bill photo:** copy `.env.example` to `.env` and add a Gemini API key. Without a key, people can still type the numbers. To try the photo steps without a key, run `npm run start:fake`: nothing goes to Google, and the answer is always our made-up sample bill.
+
 ## Status
 
 - [x] Basic app
 - [x] Bill estimate from home appliances
 - [x] Savings list and slab warning
 - [ ] Load-shedding schedule with reminders
-- [ ] Bill photo explained by Gemini (optional; the app works without it)
+- [x] Bill photo explained by Gemini (optional; the app works without it). Tested with a fake reply so far, not yet with the real Gemini
 
 The plan and API contract are in [TEAM_NOTES.md](TEAM_NOTES.md).
 
@@ -47,4 +49,4 @@ The plan and API contract are in [TEAM_NOTES.md](TEAM_NOTES.md).
 | Claude Code (Anthropic) | Planning and writing code |
 | Codex (OpenAI) | Code review and tests |
 | Antigravity (Google) | Testing the app in a browser |
-| Gemini API (Google) | Planned: reading and explaining a bill photo |
+| Gemini API (Google), model `gemini-helium` | In the app: reading a bill photo and explaining its lines. All sums are done by our own code |
