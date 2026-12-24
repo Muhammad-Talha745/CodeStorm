@@ -185,3 +185,28 @@ test('buildIcsContent sets Asia/Karachi timezone, alarm, SAMPLE prefix, overnigh
   assert.doesNotMatch(icsReal, /SUMMARY:SAMPLE/);
   assert.match(icsReal, /RRULE:FREQ=WEEKLY;BYDAY=TH;UNTIL=20270228T185959Z/);
 });
+
+test('real K-Electric dataset has all 651 feeders and verified timings', () => withServer(async (req) => {
+  const { areas } = await (await req('/api/schedule/areas')).json();
+  assert.equal(areas.length, 651);
+
+  const block5 = await (await req('/api/schedule?area=airport-block-5-rmu')).json();
+  assert.equal(block5.isSample, false);
+  assert.equal(block5.validFrom, '2026-10-23');
+  assert.equal(block5.validTo, null);
+  assert.equal(block5.area.name, 'BLOCK # 5 RMU');
+  assert.equal(block5.area.grid, 'AIRPORT');
+  assert.deepEqual(
+    block5.slots.map((s) => `${s.start}-${s.end}`),
+    ['00:35-02:05', '10:35-14:35', '15:35-19:05', '20:05-23:05']
+  );
+
+  const lubna = await (await req('/api/schedule?area=gadap-lubna-farm')).json();
+  assert.equal(lubna.area.grid, 'GADAP');
+  assert.ok(lubna.slots.some((s) => s.start === '23:05' && s.end === '01:35'), 'overnight slot preserved');
+
+  const seaMill = await (await req('/api/schedule?area=west-wharf-sea-mill')).json();
+  assert.equal(seaMill.area.name, 'SEA MILL');
+  assert.equal(seaMill.area.grid, 'WEST WHARF');
+  assert.equal(seaMill.slots.length, 4);
+}));

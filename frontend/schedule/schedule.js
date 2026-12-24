@@ -23,9 +23,9 @@ const DAYS = {
 
 const T = {
   searchPlaceholder: {
-    en: 'Type feeder or grid name (e.g. Gulshan, Korangi)',
-    roman: 'Feeder ya grid ka naam likhein (jaise Gulshan, Korangi)',
-    ur: 'فیڈر یا گرڈ کا نام لکھیں (مثلاً گلشن، کورنگی)',
+    en: 'Type feeder or grid name (e.g. Airport, Korangi, Baldia)',
+    roman: 'Feeder ya grid ka naam likhein (jaise Airport, Korangi, Baldia)',
+    ur: 'فیڈر یا گرڈ کا نام لکھیں (مثلاً Airport، Korangi، Baldia)',
   },
   notOnList: {
     en: "Not on K-Electric's load-shedding list. Check your feeder with K-Electric.",
