@@ -80,3 +80,42 @@ test('the limit is 10 calls by default and opens again after a minute', async (t
   assert.equal((await explain('10.0.1.1')).body.source, 'gemini');
   assert.equal(google.calls, 11);
 });
+
+test('simultaneous reads and explanations cannot overspend the last shared calls', async (t) => {
+  const { google, photo, explain } = await start(t, { callsPerMinute: 3 });
+  const results = await Promise.all(Array.from({ length: 10 }, (_, i) =>
+    (i % 2 ? photo : explain)('192.0.2.' + (i + 1))));
+  assert.equal(google.calls, 3);
+  let served = 0;
+  results.forEach(({ status, body }, i) => {
+    if (i % 2) {
+      if (status === 200) {
+        assert.equal(body.numbers.units, 201);
+        served++;
+      } else assert.deepEqual([status, body.error.code], [429, 'TOO_MANY']);
+    } else {
+      assert.equal(status, 200);
+      if (body.source === 'gemini') served++;
+      else assert.equal(body.source, 'builtin');
+    }
+  });
+  assert.equal(served, 3);
+});
+
+test('only the oldest call expires at the first 60-second boundary', async (t) => {
+  const { google, photo, explain } = await start(t, { callsPerMinute: 2 });
+  const startMs = Date.now();
+  let elapsed = 0;
+  t.mock.method(Date, 'now', () => startMs + elapsed);
+  assert.equal((await photo()).status, 200);
+  elapsed = 30_000;
+  assert.equal((await explain()).body.source, 'gemini');
+  elapsed = 59_999;
+  assert.equal((await explain()).body.source, 'builtin');
+  elapsed = 60_000;
+  assert.equal((await explain()).body.source, 'gemini');
+  assert.equal((await photo()).status, 429);
+  elapsed = 90_000;
+  assert.equal((await photo()).status, 200);
+  assert.equal(google.calls, 4);
+});
