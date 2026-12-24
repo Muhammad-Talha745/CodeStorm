@@ -526,6 +526,12 @@ async function selectArea(areaId) {
   selectController = new AbortController();
 
   cancelBrowserNotify();
+  currentSchedule = null;
+  if (countdownTimer) {
+    clearInterval(countdownTimer);
+    countdownTimer = null;
+  }
+  els.scheduleView.hidden = true;
   els.loadError.hidden = true;
   setReminderStatus(null);
 
@@ -576,7 +582,8 @@ function handleDownloadIcs() {
 }
 
 async function handleBrowserNotify() {
-  if (!currentSchedule) return;
+  const schedule = currentSchedule;
+  if (!schedule) return;
   if (IS_ANDROID || typeof Notification === 'undefined') {
     setReminderStatus(() => pick(T.notifyUnsupported));
     return;
@@ -586,7 +593,9 @@ async function handleBrowserNotify() {
     perm = Notification.permission === 'granted'
       ? 'granted'
       : await Notification.requestPermission();
+    if (schedule !== currentSchedule) return;
   } catch {
+    if (schedule !== currentSchedule) return;
     setReminderStatus(() => pick(T.notifyUnsupported));
     return;
   }
@@ -595,14 +604,14 @@ async function handleBrowserNotify() {
     return;
   }
   const mins = Number(els.alertMinutes.value) || 15;
-  const { nextCut } = getNextCutInfo(currentSchedule.slots, new Date());
+  const { nextCut } = getNextCutInfo(schedule.slots, new Date());
   if (!nextCut) return;
 
   cancelBrowserNotify();
   const delayMs = Math.max(0, nextCut.startUtc - mins * 60 * 1000 - Date.now());
-  const areaName = currentSchedule.area.name;
-  const areaGrid = currentSchedule.area.grid;
-  const isSample = currentSchedule.isSample;
+  const areaName = schedule.area.name;
+  const areaGrid = schedule.area.grid;
+  const isSample = schedule.isSample;
   const startFmt = formatTime12h(nextCut.start);
   const endFmt = formatTime12h(nextCut.end);
   const title = isSample
