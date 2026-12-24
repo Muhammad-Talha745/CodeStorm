@@ -369,9 +369,9 @@ function renderSplitBar() {
   taxBar.style.width = `${taxPct}%`;
 
   const elecDot = el('span', { className: 'photo-legend-dot' });
-  elecDot.style.background = 'var(--ke-orange)';
+  elecDot.style.background = 'var(--navy)';
   const taxDot = el('span', { className: 'photo-legend-dot' });
-  taxDot.style.background = 'var(--ink)';
+  taxDot.style.background = 'var(--amber-bright)';
 
   card.hidden = false;
   card.replaceChildren(

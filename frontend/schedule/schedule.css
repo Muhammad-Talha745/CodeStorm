@@ -59,10 +59,10 @@
   flex-direction: column;
   gap: 0.15rem;
   min-height: 54px;
-  padding: 0.65rem 0.85rem;
-  border: 1px solid #eeeeee;
-  border-radius: 13px;
-  background: var(--surface-subtle);
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--canvas);
   color: var(--ink);
   font: inherit;
   cursor: pointer;
@@ -71,23 +71,23 @@
 
 .schedule-area-btn:hover,
 .schedule-area-btn:focus-visible {
-  border-color: var(--ke-amber);
-  background: var(--surface-warm);
+  border-color: var(--border-strong);
+  background: var(--surface);
 }
 
 .schedule-area-btn[aria-pressed="true"] {
-  border-color: var(--ke-orange);
-  background: var(--surface-warm);
-  color: var(--ink);
-  box-shadow: inset 4px 0 0 var(--ke-orange);
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+  box-shadow: none;
 }
 
 html[dir="rtl"] .schedule-area-btn[aria-pressed="true"] {
-  box-shadow: inset -4px 0 0 var(--ke-orange);
+  box-shadow: none;
 }
 
 .schedule-area-btn[aria-pressed="true"] .schedule-area-grid {
-  color: var(--ke-red);
+  color: #cbd5e1;
 }
 
 .schedule-area-name {
@@ -101,21 +101,21 @@ html[dir="rtl"] .schedule-area-btn[aria-pressed="true"] {
   font-weight: 500;
 }
 
-/* Signature KE Gradient Countdown Hero Card */
+/* Enterprise Slate Navy Countdown Hero Card */
 .schedule-countdown {
-  background: var(--ke-grad);
+  background: var(--navy-deep);
   color: #fff;
-  border-radius: 28px;
-  padding: 1.5rem 1.65rem;
-  margin-bottom: 1.15rem;
+  border: 1px solid #1e293b;
+  border-radius: var(--radius-md);
+  padding: 1.45rem 1.55rem;
+  margin-bottom: 1rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  box-shadow: 0 14px 32px rgba(239, 65, 35, 0.22);
 }
 
 .schedule-countdown-active {
-  background: linear-gradient(100deg, #b91c1c 0%, #ef4123 100%);
+  border-color: var(--amber);
 }
 
 .schedule-countdown-top {
@@ -133,7 +133,7 @@ html[dir="rtl"] .schedule-area-btn[aria-pressed="true"] {
 
 .schedule-selected-name {
   margin: 0;
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   color: #fff;
 }
 
@@ -141,26 +141,26 @@ html[dir="rtl"] .schedule-area-btn[aria-pressed="true"] {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
-  padding: 0.18rem 0.7rem;
-  font-size: 0.78rem;
-  font-weight: 700;
+  padding: 0.16rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 600;
 }
 
 .schedule-countdown-label {
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 0.76rem;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: rgba(255, 255, 255, 0.88);
+  color: #94a3b8;
   margin-bottom: 0.25rem;
 }
 
 .schedule-countdown-active .schedule-countdown-label {
-  color: #fef08a;
+  color: #fcd34d;
 }
 
 html[lang="ur"] .schedule-countdown-label {
@@ -169,16 +169,16 @@ html[lang="ur"] .schedule-countdown-label {
 }
 
 .schedule-countdown-time {
-  font-size: clamp(2rem, 4.5vw, 2.7rem);
-  font-weight: 800;
+  font-size: clamp(1.95rem, 4.5vw, 2.6rem);
+  font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.03em;
-  color: #fff;
+  color: #ffffff;
   margin-bottom: 0.35rem;
 }
 
 .schedule-countdown-active .schedule-countdown-time {
-  color: #fff;
+  color: #fca5a5;
 }
 
 html[lang="ur"] .schedule-countdown-time {
@@ -187,9 +187,9 @@ html[lang="ur"] .schedule-countdown-time {
 }
 
 .schedule-countdown-detail {
-  color: rgba(255, 255, 255, 0.94);
-  font-size: 0.94rem;
-  font-weight: 600;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  font-weight: 500;
   margin: 0;
 }
 
@@ -212,15 +212,15 @@ html[lang="ur"] .schedule-countdown-time {
 }
 
 .schedule-today-list > li {
-  padding: 0.75rem 0.9rem;
+  padding: 0.7rem 0.85rem;
   margin-bottom: 0.5rem;
-  border: 1px solid #eeeeee;
-  border-radius: 14px;
-  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--canvas);
 }
 
 .schedule-today-list > li:last-child {
-  border-bottom: 1px solid #eeeeee;
+  border-bottom: 1px solid var(--border);
   margin-bottom: 0;
 }
 

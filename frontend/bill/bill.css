@@ -27,8 +27,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  border-color: var(--amber-border);
-  box-shadow: 6px 6px 0 0 var(--ke-vivid);
 }
 
 .bill-gauge-wrap {
@@ -137,15 +135,15 @@
 }
 
 .bill-items > li {
-  background: var(--surface-subtle);
-  border: 1px solid #eeeeee;
-  border-radius: 16px;
-  padding: 0.95rem 1rem;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
   margin-bottom: 0.75rem;
 }
 
 .bill-items > li:last-child {
-  border-bottom: 1px solid #eeeeee;
+  border-bottom: 1px solid var(--border);
   margin-bottom: 0;
 }
 
@@ -331,31 +329,31 @@ input[aria-invalid="true"] {
   align-items: center;
   gap: 0.65rem;
   min-height: 46px;
-  padding: 0.45rem 0.85rem;
-  margin-bottom: 0.45rem;
-  border: 1px solid #ececec;
-  border-radius: 13px;
-  background: var(--surface-subtle);
+  padding: 0.45rem 0.75rem;
+  margin-bottom: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--canvas);
   font-size: 0.9rem;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .bill-choices label:hover {
-  border-color: var(--ke-amber);
+  border-color: var(--border-strong);
 }
 
 .bill-choices label:has(input:checked) {
-  border-color: var(--ke-orange);
-  background: var(--surface-warm);
-  font-weight: 700;
+  border-color: var(--navy);
+  background: var(--surface);
+  font-weight: 600;
 }
 
 .bill-choices input {
   width: 1.15rem;
   height: 1.15rem;
   flex: none;
-  accent-color: var(--ke-orange);
+  accent-color: var(--navy);
 }
 
 .bill-slab {
