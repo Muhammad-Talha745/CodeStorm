@@ -91,7 +91,17 @@ Put the content in `<main>`. `layout.js` adds the header, menu and language butt
 
 **Run:** `npm install`, `npm start`, open `http://localhost:3000/schedule/`. Tests: `npm test`.
 
-**Areas:** `grid` is the grid station name. Show it with every area and search it too, because feeder names alone are hard to recognise. If a search finds nothing, say exactly: "Not on K-Electric's load-shedding list. Check your feeder with K-Electric." Never say or suggest there will be no power cuts.
+**Areas:** `grid` is the grid station name. Show it with every area and search it too, because feeder names alone are hard to recognise. If a search finds nothing, say exactly: "No match found. Check the spelling, or look for your feeder name at the top of your KE bill, in the KE Live app (Power tab), or by calling 118. If the name is right, it isn't in the K-Electric list we use, so check with K-Electric." Never say or suggest there will be no power cuts.
+
+That message, its Urdu and Roman Urdu, and up to 3 "Did you mean…?" names are ready in `frontend/schedule/no-match.js` (made by Claude with the human's permission, for this one change). To connect it in `schedule.js`:
+1. Add `import { renderNoMatch } from './no-match.js';` and delete `notOnList` from `T`.
+2. In `renderSearchResults`, replace the line `els.emptyResult.textContent = pick(T.notOnList);` with:
+```js
+renderNoMatch(els.emptyResult, {
+  areas: allAreas, query: q, pick,
+  onPick: (name) => { els.search.value = name; renderSearchResults(); els.search.focus(); },
+});
+```
 
 **Reminders:** a web page cannot remind reliably once it is closed. Offer an "Add to calendar" file (`.ics`) with an alarm, and page notifications only as an extra. Made-up times must carry `tag-sample`, and the calendar event title must start with "SAMPLE". Calendar events use the `Asia/Karachi` time zone, repeat weekly, and stop at `validTo`. If `validTo` is `null`, they repeat for 4 weeks only.
 
