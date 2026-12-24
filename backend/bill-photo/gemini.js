@@ -37,11 +37,28 @@ Lines and their meaning:
 ${fields.map((name) => `${name}: ${readyText(name, 'en')}`).join('\n')}
 About this bill: ${facts.length > 0 ? facts.join('; ') : 'none'}.`;
 
+/**
+ * Allows `max` calls to Google a minute, for all visitors, photos and explanations together. Second tries count too.
+ * Above that it fails like Google's own limit does, so index.js needs no special case.
+ */
+function callBudget(max) {
+  let times = [];
+  return () => {
+    const now = Date.now();
+    times = times.filter((t) => t > now - 60_000);
+    if (times.length >= max) throw Object.assign(new Error('Our own limit on Gemini calls is reached'), { name: 'GeminiBudgetError', status: 429 });
+    times.push(now);
+  };
+}
+
 /** `baseUrl` and `models` are only changed by tests. */
-export function createGemini({ apiKey, baseUrl, models = MODELS }) {
+export function createGemini({ apiKey, baseUrl, models = MODELS, callsPerMinute = 10 }) {
   const client = new GoogleGenAI({ apiKey, ...(baseUrl && { httpOptions: { baseUrl } }) });
 
+  const spendCall = callBudget(callsPerMinute);
+
   async function askModel({ model, ms }, input, schema, signal) {
+    spendCall();
     const limit = AbortSignal.timeout(ms); // The library drops its own time limit when it is given a signal.
     const reply = await client.interactions.create(
       {
@@ -59,7 +76,7 @@ export function createGemini({ apiKey, baseUrl, models = MODELS }) {
     try {
       return await askModel(first, input, schema, signal);
     } catch (err) {
-      if (signal?.aborted || NO_SECOND_TRY.includes(err?.status)) throw err;
+      if (signal?.aborted || NO_SECOND_TRY.includes(err?.status) || err?.name === 'GeminiBudgetError') throw err;
       console.error('Gemini: trying the second model after', err?.name, err?.status ?? '');
       return askModel(second, input, schema, signal);
     }

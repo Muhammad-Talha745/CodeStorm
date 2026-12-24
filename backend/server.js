@@ -9,7 +9,11 @@ const db = openDb(fileURLToPath(new URL('../var/bijli-buddy.db', import.meta.url
 async function loadGemini() {
   if (process.argv.includes('--fake-gemini')) return (await import('./bill-photo/fake.js')).createFakeGemini();
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  return apiKey ? (await import('./bill-photo/gemini.js')).createGemini({ apiKey }) : null;
+  if (!apiKey) return null;
+  const callsPerMinute = Number(process.env.GEMINI_CALLS_PER_MINUTE);
+  return (await import('./bill-photo/gemini.js')).createGemini({
+    apiKey, ...(Number.isInteger(callsPerMinute) && callsPerMinute > 0 && { callsPerMinute }),
+  });
 }
 
 const gemini = await loadGemini();

@@ -221,7 +221,7 @@ test('the real client sends what Google documents, and tries the second model on
       const result = await quick.readBill(jpeg()).then((reply) => reply.units, (err) => err.status);
       return [result, ...seen.map((s) => s.body.model)];
     };
-    const quick = createGemini({ apiKey: 'not-a-real-key', baseUrl: `http://127.0.0.1:${google.address().port}`, models: [{ model: 'one', ms: 400 }, { model: 'two', ms: 400 }] });
+    const quick = createGemini({ apiKey: 'not-a-real-key', baseUrl: `http://127.0.0.1:${google.address().port}`, models: [{ model: 'one', ms: 400 }, { model: 'two', ms: 400 }], callsPerMinute: 100 });
     await quietly(async () => {
       assert.deepEqual(await used(), [201, 'one']);
       for (const problem of [500, 503, 429, 'silent']) assert.deepEqual(await used(problem), [201, 'one', 'two'], String(problem));
