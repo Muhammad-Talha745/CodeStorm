@@ -75,7 +75,7 @@ try { savedLabel = localStorage.getItem('bb.schedule.areaLabel'); } catch { /* i
 
 const brand = el('a', { className: 'brand-link', href: '/' },
   el('span', { className: 'brand-mark' }, icon('zap')),
-  el('span', { textContent: 'Bijli Buddy' }));
+  el('span', {}, 'Bijli ', el('span', { className: 'brand-accent', textContent: 'Buddy' })));
 
 const desktopNav = el('nav', { className: 'ke-nav' });
 desktopNav.setAttribute('aria-label', 'Main');

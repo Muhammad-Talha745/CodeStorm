@@ -195,7 +195,6 @@ function renderPowerCard() {
     dot.className = 'status-dot status-dot-amber';
     statusText.textContent = pick(T.outageActive);
     kicker.textContent = pick(T.powerBackIn);
-    clock.classList.add('power-countdown-active');
     clock.textContent = fmtCountdown(activeCut.endUtc - now.getTime());
     win.replaceChildren(ltr(`${formatTime12h(activeCut.start)} – ${formatTime12h(activeCut.end)}`));
   } else if (nextCut) {
@@ -203,7 +202,6 @@ function renderPowerCard() {
     dot.className = 'status-dot status-dot-emerald';
     statusText.textContent = pick(T.powerOn);
     kicker.textContent = pick(T.nextOutageIn);
-    clock.classList.remove('power-countdown-active');
     clock.textContent = fmtCountdown(nextCut.startUtc - now.getTime());
     win.replaceChildren(`${dayNames[nextCut.dayOfWeek]} · `, ltr(`${formatTime12h(nextCut.start)} – ${formatTime12h(nextCut.end)}`));
   }
