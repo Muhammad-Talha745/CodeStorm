@@ -1,0 +1,59 @@
+/* Colours come from a Karachi meter box: green enamel, a warm bulb, a red warning plate. */
+:root {
+  --enamel: #0b5d57;
+  --enamel-dark: #083f3b;
+  --wall: #e6efec;
+  --panel: #ffffff;
+  --ink: #10302d;
+  --ink-soft: #45605c;
+  --line: #b9ccc7;
+  --bulb: #ffbe2e;
+  --danger: #b3261e;
+  --danger-wall: #fdeae7;
+  font-size: 112.5%;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--wall);
+  color: var(--ink);
+  font-family: "Segoe UI", Roboto, "Noto Sans", system-ui, sans-serif;
+  line-height: 1.5;
+}
+html[lang="ur"] body { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif; line-height: 2; }
+
+main { max-width: 44rem; margin: 0 auto; padding: 1.25rem 1rem 4rem; }
+h1 { font-size: 1.9rem; line-height: 1.15; letter-spacing: -0.02em; font-weight: 800; margin: 0.5rem 0 0.75rem; text-wrap: balance; }
+h2 { font-size: 1.25rem; line-height: 1.25; margin: 0 0 0.5rem; }
+html[lang="ur"] :is(h1, h2) { line-height: 1.8; letter-spacing: 0; }
+p { margin: 0 0 0.75rem; max-width: 60ch; }
+a { color: var(--enamel); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--bulb); }
+
+.site-header { background: var(--enamel); color: #fff; }
+.site-header-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; max-width: 44rem; margin: 0 auto; padding: 0.6rem 1rem; }
+.site-name { color: #fff; font-weight: 800; font-size: 1.2rem; text-decoration: none; padding: 0.4rem 0; }
+.site-header select { width: auto; min-height: 44px; border: 2px solid #fff; border-radius: 6px; background: var(--enamel-dark); color: #fff; font: inherit; padding: 0 0.5rem; }
+.site-nav { display: flex; overflow-x: auto; max-width: 44rem; margin: 0 auto; padding: 0 0.5rem; }
+.site-nav a { color: #fff; text-decoration: none; white-space: nowrap; padding: 0.65rem 0.6rem; min-height: 44px; border-bottom: 4px solid transparent; }
+.site-nav a[aria-current] { border-color: var(--bulb); font-weight: 700; }
+.site-header :focus-visible { outline-color: var(--bulb); box-shadow: none; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; margin: 0 0 1rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0.6rem 1.25rem; border: 0; border-radius: 8px; background: var(--bulb); color: var(--ink); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { background: var(--line); cursor: not-allowed; }
+.btn-secondary { background: transparent; border: 2px solid var(--enamel); color: var(--enamel); }
+.field { display: grid; gap: 0.25rem; margin: 0 0 1rem; font-weight: 600; }
+.field :is(input, select, textarea) { width: 100%; min-height: 52px; padding: 0.5rem 0.75rem; border: 2px solid var(--ink-soft); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-weight: 400; }
+.notice { background: #fff6dd; border-inline-start: 6px solid var(--bulb); padding: 0.75rem 1rem; margin: 0 0 1rem; }
+.error { background: var(--danger-wall); border-inline-start: 6px solid var(--danger); padding: 0.75rem 1rem; margin: 0 0 1rem; }
+.tag-sample { display: inline-block; background: var(--ink); color: #fff; border-radius: 4px; padding: 0 0.5rem; font-size: 0.85rem; font-weight: 700; }
+.list { list-style: none; margin: 0 0 1rem; padding: 0; }
+.list > li { padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
+.quiet { color: var(--ink-soft); }
+
+@media (min-width: 40rem) { h1 { font-size: 2.5rem; } main { padding-top: 2rem; } }

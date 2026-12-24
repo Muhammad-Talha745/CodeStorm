@@ -1,13 +1,13 @@
 # Bijli Buddy: plan and contract
 
 CodeStorm Karachi, Task 5: "a home energy helper that saves time and money." This replaces Mehfooz.
-**Status:** Auditor checked it once (1 blocker, 4 majors); all are fixed in this version, which Auditor has not re-checked. Waiting for the human's approval. Nothing is built yet.
+**Status:** plan approved by the human on 2026-12-24. Building feature 1, then 2.
 
 ## Build order
 
 | # | Feature | Done when | Owner |
 |---|---|---|---|
-| 1 | Basic app, README, pushed early | `npm install` and `npm start` work; the teammate can start | Claude |
+| 1 | Basic app, README, pushed early | `npm install` and `npm start` work; the teammate can start | Claude | (done)
 | 2 | Bill estimate | Appliances give units and a full bill, line by line | Claude |
 | 3 | Savings and slab warning | Changes ranked in rupees; warning shows the next and previous slab | Claude |
 | 4 | Online with https | Opens on a phone (the human chooses the host) | Claude |
@@ -38,6 +38,8 @@ Our code does every sum, on the phone, in `frontend/shared/bill.js`. Rates live 
 **Savings:** each idea changes one appliance (fewer hours, or fewer watts for a replacement), and the whole bill is recalculated. Ideas are ranked by rupees saved against the same starting bill, ideas that save nothing are hidden, and each is worked out on its own, so they are not added together. Buying costs are not included, and we say so.
 
 **Slab warning:** shows units left before the next slab and what crossing costs, or how few units to cut to drop a slab. It finds the smallest whole number of minutes a day for a chosen appliance, using the unrounded units. At exactly 200 it says "the next unit moves you up", not "0 units". It says when no realistic cut is enough. Every result says "Estimate / Andaza".
+
+**Main example (app and README), 2 kW:** one unit, from 200 to 201. A protected home goes from Rs 4,601 to Rs 10,537 (+5,935). An unprotected home goes from Rs 9,367 to Rs 10,537 (+1,170).
 
 ## Bill photo
 1. Google's free plan says not to send personal data. So the notice says: cover your name, address, account number, meter number and any barcode or QR code; the photo goes to Google, which may use it to improve its products.
@@ -81,15 +83,17 @@ Put the content in `<main>`. `layout.js` adds the header, menu and language butt
 
 **Errors:** `import { ApiError } from '../errors.js'`, then `throw new ApiError(400, 'BAD_INPUT', 'message')`.
 
-**Shared styles (classes):** `card`, `btn`, `btn-secondary`, `field` (label with input), `notice`, `error`, `tag-sample`, `list`. Own styles go in `frontend/schedule/schedule.css`, with names starting `schedule-`.
+**Shared styles (classes):** `card`, `btn`, `btn-secondary`, `field` (label with input), `notice`, `error`, `tag-sample`, `list`. Scripts must be in files, because inline scripts are blocked. Own styles go in `frontend/schedule/schedule.css`, with names starting `schedule-`.
 
-**Language:** `import { getLang, onLangChange } from '/shared/lang.js'`; values are `en`, `ur` and `roman`. Saved settings on the phone start with `bb.schedule.`.
+**Language:** `import { getLang, onLangChange } from '/shared/lang.js'`; values are `en`, `ur` and `roman`. For fixed text, put `data-en`, `data-ur` and `data-roman` on an element and `layout.js` fills in the right one. For text made by a script, build it again inside `onLangChange(fn)`. Saved settings on the phone start with `bb.schedule.`.
 
 **Must not touch:** anything outside their three folders, including `package.json`, `backend/app.js`, `backend/db.js`, `frontend/index.html`, `frontend/shared/`, `TEAM_NOTES.md`, `AGENTS.md` and `CLAUDE.md`. If they need a package or a shared change, they ask Claude.
 
 **Run:** `npm install`, `npm start`, open `http://localhost:3000/schedule/`. Tests: `npm test`.
 
-**Reminders:** a web page cannot remind reliably once it is closed. Offer an "Add to calendar" file (`.ics`) with an alarm, and page notifications only as an extra. Made-up times must carry `tag-sample`, and the calendar event title must start with "SAMPLE". Calendar events use the `Asia/Karachi` time zone, repeat weekly, and stop at `validTo`.
+**Areas:** `grid` is the grid station name. Show it with every area and search it too, because feeder names alone are hard to recognise. If a search finds nothing, say exactly: "Not on K-Electric's load-shedding list. Check your feeder with K-Electric." Never say or suggest there will be no power cuts.
+
+**Reminders:** a web page cannot remind reliably once it is closed. Offer an "Add to calendar" file (`.ics`) with an alarm, and page notifications only as an extra. Made-up times must carry `tag-sample`, and the calendar event title must start with "SAMPLE". Calendar events use the `Asia/Karachi` time zone, repeat weekly, and stop at `validTo`. If `validTo` is `null`, they repeat for 4 weeks only.
 
 ## API
 Errors are always `{ "error": { "code", "message" } }`. There is no login.
@@ -98,12 +102,12 @@ Errors are always `{ "error": { "code", "message" } }`. There is no login.
 |---|---|---|---|
 | `GET /api/health` | | `{ ok: true }` | |
 | `GET /api/config` | | `{ photoEnabled, scheduleEnabled }` | |
-| `GET /api/schedule/areas` | | `{ areas: [{ id, name, nameUr }] }` | 503 |
+| `GET /api/schedule/areas` | | `{ areas: [{ id, name, nameUr, grid }] }` | 503 |
 | `GET /api/schedule?area=ID` | area id | `{ area, slots: [{ days: [0-6], start, end }], validFrom, validTo, source, updatedAt, isSample }` | 400, 404, 503 |
 | `POST /api/bill-photo` | raw JPEG, PNG or WebP, 5 MB at most | `{ numbers: { units, sanctionedLoadKw, billMonth, energy, fixed, fuel, quarterly, surcharge, duty, gst, total } }`, each may be `null` | 400, 413, 415, 422 `NOT_A_BILL`, 429, 502, 503 `PHOTO_OFF` |
 | `POST /api/bill-explain` | `{ numbers, language: "en" \| "ur" \| "roman" }` | `{ lines: [{ field, text }], source: "gemini" \| "builtin" }` | 400, 429 |
 
-Days: 0 is Sunday. Times are Karachi time, `HH:MM`; an `end` earlier than `start` means the next day (Sunday 23:00 to 01:00 ends on Monday), and `end` equal to `start` is not allowed. `validFrom` and `validTo` are dates, `YYYY-MM-DD`. After `validTo` the page says the schedule is out of date. `billMonth` is `YYYY-MM`. Amounts are rupees; `fuel` and `quarterly` may be negative.
+Days: 0 is Sunday. Times are Karachi time, `HH:MM`; an `end` earlier than `start` means the next day (Sunday 23:00 to 01:00 ends on Monday), and `end` equal to `start` is not allowed. `validFrom` and `validTo` are dates, `YYYY-MM-DD`. After `validTo` the page says the schedule is out of date. `validTo` may be `null`, because K-Electric gives no end date; then the page shows the start date and a link to check K-Electric for a newer schedule. `billMonth` is `YYYY-MM`. Amounts are rupees; `fuel` and `quarterly` may be negative.
 
 ## AI tools (also in the README)
 Claude Code (planning, code), Codex (review, tests), Antigravity (browser testing), Gemini API (bill photo).

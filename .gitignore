@@ -9,3 +9,5 @@ node_modules/
 dist/
 *.log
 node-compile-cache/
+
+var/
