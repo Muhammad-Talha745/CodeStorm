@@ -15,8 +15,9 @@ async function loadGemini() {
 const gemini = await loadGemini();
 const app = await createApp({ db, gemini });
 
-const server = app.listen(port, () => console.log(`Bijli Buddy is running: http://localhost:${port}`));
-server.on('error', (err) => {
+// Express also calls this when the port cannot be used.
+app.listen(port, (err) => {
+  if (!err) return console.log(`Bijli Buddy is running: http://localhost:${port}`);
   console.error(err.code === 'EADDRINUSE' ? `Port ${port} is already in use.` : err);
   process.exit(1);
 });

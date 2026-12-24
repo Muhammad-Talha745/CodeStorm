@@ -1,4 +1,5 @@
 // Sums on the numbers from a real bill. Gemini never does these.
+import { roundUnits } from './bill.js';
 
 const AMOUNTS = ['energy', 'fixed', 'fuel', 'quarterly', 'surcharge', 'duty', 'gst'];
 
@@ -6,12 +7,14 @@ const AMOUNTS = ['energy', 'fixed', 'fuel', 'quarterly', 'surcharge', 'duty', 'g
 export function compareTotal(numbers) {
   if ([...AMOUNTS, 'total'].some((name) => numbers[name] === null)) return null;
   const sum = AMOUNTS.reduce((all, name) => all + numbers[name], 0);
-  return { sum, gap: numbers.total - sum, matches: Math.abs(numbers.total - sum) <= 5 }; // Bills round each line.
+  const gap = Math.abs(numbers.total - sum);
+  return { sum, gap, match: gap < 0.5 ? 'exact' : gap <= 5 ? 'close' : 'off' }; // Bills round each line a little.
 }
 
 /** If a few units pushed the bill into a higher rate: how many, and past which limit. Otherwise null. */
-export function justOverSlab(units, tariff, few = 20) {
-  if (units === null) return null;
+export function justOverSlab(printed, tariff, few = 20) {
+  if (printed === null) return null;
+  const units = roundUnits(printed);
   const limit = tariff.classes.unprotected.slabs.map(({ upTo }) => upTo).filter((upTo) => upTo !== null && upTo < units).at(-1);
-  return limit !== undefined && units - limit <= few ? { over: Math.ceil(units - limit), limit } : null;
+  return limit !== undefined && units - limit <= few ? { over: units - limit, limit } : null;
 }

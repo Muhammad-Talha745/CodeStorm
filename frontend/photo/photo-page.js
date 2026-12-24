@@ -49,6 +49,11 @@ const T = {
     roman: 'Aap {limit} units se {over} units upar gaye. Aglay mahine {limit} ya kam rakhein to yeh mehnga rate nahi lagega.',
   },
   sumOk: { en: 'The lines add up to the total.', ur: 'سب لائنوں کا جمع کل رقم کے برابر ہے۔', roman: 'Sab lines ka jama kul raqam ke barabar hai.' },
+  sumClose: {
+    en: 'The lines almost add up to the total. The difference is {gap}, which can come from rounding.',
+    ur: 'لائنوں کا جمع کل رقم کے قریب ہے۔ فرق {gap} ہے، جو رقم کو پورا کرنے سے آ سکتا ہے۔',
+    roman: 'Lines ka jama kul raqam ke qareeb hai. Farq {gap} hai, jo raqam ko poora karne se aa sakta hai.',
+  },
   sumOff: {
     en: 'The lines add up to {sum}, but the total is {total}. Check the numbers. If they are right, your bill has other charges too.',
     ur: 'لائنوں کا جمع {sum} ہے، لیکن کل رقم {total} ہے۔ نمبر چیک کریں۔ اگر درست ہیں تو بل میں اور چارج بھی ہیں۔',
@@ -85,10 +90,13 @@ let explained = null; // { lines, source }
 let loadSaved = false;
 let tariff = null; // Both load after the page and only add extras to the result
 let appliances = null;
+let sending = null; // Stops the photo being sent twice, and stops a send the user has left
 let turn = 0; // Goes up when the user moves on, so a late answer is ignored
 
 function show(next, error = null) {
   turn += 1;
+  sending?.abort();
+  sending = null;
   step = next;
   message = error;
   for (const node of document.querySelectorAll('[data-step]')) node.hidden = node.id !== `step-${next}`;
@@ -116,6 +124,10 @@ function restart() {
   entries = {};
   mistakes = [];
   numbers = null;
+  explained = null;
+  // Leave nothing of this bill on a shared phone.
+  $('canvas').width = $('canvas').height = 0;
+  for (const id of ['fields', 'lines', 'slab-note', 'sum-note', 'used-load', 'use-load']) $(id).replaceChildren();
   wasRead = false;
   isSample = false;
   $('file').value = '';
@@ -199,7 +211,9 @@ async function preview() {
 }
 
 async function send() {
+  if (sending || !$('agree').checked) return;
   const mine = ++turn;
+  sending = new AbortController();
   $('send').disabled = true;
   $('reading').textContent = pick(T.reading);
   let read = null;
@@ -207,7 +221,7 @@ async function send() {
   try {
     const headers = { 'content-type': 'image/jpeg' };
     if (!$('test-mode').hidden) headers['X-Fake-Reply'] = $('fake-reply').value;
-    const res = await fetch('/api/bill-photo', { method: 'POST', headers, body: finished, signal: AbortSignal.timeout(30_000) });
+    const res = await fetch('/api/bill-photo', { method: 'POST', headers, body: finished, signal: AbortSignal.any([sending.signal, AbortSignal.timeout(30_000)]) });
     const body = await res.json();
     if (res.ok) read = body.numbers;
     else error = { NOT_A_BILL: T.errors.notBill, TOO_MANY: T.errors.busy }[body.error?.code] ?? T.errors.failed;
@@ -215,6 +229,7 @@ async function send() {
     error = T.errors.failed;
   }
   if (mine !== turn) return;
+  if (!$('test-mode').hidden) isSample = true; // The fake reader always answers with the made-up bill.
   toNumbers(read, error);
 }
 
@@ -326,7 +341,8 @@ function renderResult() {
 
   const total = compareTotal(numbers);
   $('sum-note').hidden = total === null;
-  if (total) $('sum-note').replaceChildren(...(total.matches ? [pick(T.sumOk)] : fill(T.sumOff, { sum: rupees(total.sum), total: rupees(numbers.total) })));
+  if (total) $('sum-note').replaceChildren(...fill({ exact: T.sumOk, close: T.sumClose, off: T.sumOff }[total.match],
+    { gap: rupees(total.gap, 2), sum: rupees(total.sum), total: rupees(numbers.total) }));
   const over = tariff && justOverSlab(numbers.units, tariff);
   $('slab-note').hidden = !over;
   if (over) $('slab-note').replaceChildren(...fill(T.over, over));
@@ -344,7 +360,7 @@ $('sample').addEventListener('click', () => open('/photo/sample-bill.svg', true)
 $('undo').addEventListener('click', () => { marks.pop(); draw(); });
 $('to-check').addEventListener('click', preview);
 $('back').addEventListener('click', () => { show('cover'); draw(); });
-$('agree').addEventListener('change', () => { $('send').disabled = !$('agree').checked; });
+$('agree').addEventListener('change', () => { $('send').disabled = sending !== null || !$('agree').checked; });
 $('send').addEventListener('click', send);
 $('form').addEventListener('submit', confirmNumbers);
 $('edit').addEventListener('click', () => show('numbers'));

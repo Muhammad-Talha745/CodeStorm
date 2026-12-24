@@ -28,7 +28,7 @@ const LANGUAGES = {
 
 const explainPrompt = (fields, facts, language) => `Explain lines of a Karachi electricity bill to someone who finds bills confusing.
 Write in ${LANGUAGES[language]}. For each line below write one or two short sentences: what it is, and why it is on the bill.
-Never write a number, an amount, a percentage or a date, not even in words. Never promise a saving or say what the person must pay.
+Never write a number, an amount, a percentage or a date, not even in words, and never the words rupees or percent. Never promise a saving or say what the person must pay.
 Lines: ${fields.map((name) => `${name} (${FIELDS[name].about})`).join('; ')}.
 Known facts: ${facts.length > 0 ? facts.join('; ') : 'none'}.`;
 

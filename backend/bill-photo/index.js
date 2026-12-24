@@ -1,7 +1,7 @@
 import express from 'express';
 import { ApiError } from '../errors.js';
 import { checkedText, factsAbout, LANGUAGES, linesToExplain, readyText } from './explain.js';
-import { jpegSize } from './jpeg.js';
+import { cleanJpeg } from './jpeg.js';
 import { cleanNumbers, wrongFields } from '../../frontend/shared/bill-numbers.js';
 
 const MAX_PIXELS = 25_000_000;
@@ -39,13 +39,13 @@ export function createBillPhotoRouter({ gemini, timeoutMs = 20_000, perMinute = 
     express.raw({ type: 'image/jpeg', limit: '5mb' }),
     async (req, res) => {
       if (!req.is('image/jpeg')) throw new ApiError(415, 'BAD_TYPE', 'Please send a JPEG photo.');
-      const size = jpegSize(req.body);
-      if (!size) throw new ApiError(400, 'BAD_INPUT', 'This photo cannot be opened.');
-      if (size.width * size.height > MAX_PIXELS) throw new ApiError(413, 'TOO_LARGE', 'This photo is too large.');
+      const photo = cleanJpeg(req.body);
+      if (!photo) throw new ApiError(400, 'BAD_INPUT', 'This photo cannot be opened.');
+      if (photo.width * photo.height > MAX_PIXELS) throw new ApiError(413, 'TOO_LARGE', 'This photo is too large.');
 
       let reply;
       try {
-        reply = await within(timeoutMs, gemini.readBill(req.body, gemini.isFake ? req.get('X-Fake-Reply') : undefined));
+        reply = await within(timeoutMs, gemini.readBill(photo.data, gemini.isFake ? req.get('X-Fake-Reply') : undefined));
       } catch (err) {
         // Only the kind of error: its message could hold part of a reply.
         console.error('Gemini could not read a photo:', err?.name, err?.status ?? '');

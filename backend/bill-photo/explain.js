@@ -74,14 +74,22 @@ export function factsAbout(numbers) {
   return facts;
 }
 
-const NUMBER_WORDS = /\b(one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|lakh|percent|sau|hazar|fisad)\b|سو |ہزار|لاکھ|فیصد/i;
+// Words that could state an amount. A good sentence is sometimes refused too; then the ready-made one is shown.
+// "ek" and "ایک" are allowed, because they also mean "a".
+const AMOUNT_WORDS = {
+  en: 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred hundreds thousand thousands lakh lakhs million crore half double twice triple percent rs pkr rupee rupees paisa',
+  roman: 'do teen char chaar panch paanch chay chhe chhay saat aath nau das gyarah barah baara terah chaudah pandrah solah satrah atharah unnees bees pachees pachis tees chalees pachas pachaas saath sattar assi nabbay nabbe sau so hazar hazaar lakh karor crore aadha adha dugna fisad feesad percent rs rupay rupee rupees rupaye rupiya paisa paisay hundred thousand',
+  ur: 'دو تین چار پانچ چھ چھے سات آٹھ نو دس گیارہ بارہ تیرہ چودہ پندرہ سولہ سترہ اٹھارہ انیس بیس پچیس تیس چالیس پچاس ساٹھ ستر نوے سو ہزار لاکھ کروڑ آدھا آدھی دگنا دوگنا فیصد فی‌صد روپے روپیہ روپیے روپئے پیسے پیسہ',
+};
+const amountWords = Object.fromEntries(Object.entries(AMOUNT_WORDS).map(([language, words]) => [language, new Set(words.split(' '))]));
 
 /** Gemini's text for one line, or null if it breaks our rules: too long, has a number, or is in the wrong script. */
 export function checkedText(text, language) {
   if (typeof text !== 'string') return null;
   const clean = text.replace(/\s+/g, ' ').trim();
   if (clean.length < 10 || clean.length > 300) return null;
-  if (/\p{N}|%/u.test(clean) || NUMBER_WORDS.test(clean)) return null;
+  if (/[\p{N}%$₨]/u.test(clean)) return null;
+  if (clean.toLowerCase().split(/[^\p{L}\p{M}\u200c]+/u).some((word) => amountWords[language].has(word))) return null;
   if (/[\u0600-\u06ff]/.test(clean) !== (language === 'ur')) return null;
   return clean;
 }

@@ -6,7 +6,7 @@ import { createApp } from '../backend/app.js';
 import { checkedText, factsAbout, LANGUAGES, readyText } from '../backend/bill-photo/explain.js';
 import { createFakeGemini } from '../backend/bill-photo/fake.js';
 import { createGemini } from '../backend/bill-photo/gemini.js';
-import { jpegSize } from '../backend/bill-photo/jpeg.js';
+import { cleanJpeg } from '../backend/bill-photo/jpeg.js';
 import { cleanNumbers, FIELDS } from '../frontend/shared/bill-numbers.js';
 import { openDb } from '../backend/db.js';
 import { toBox } from '../frontend/photo/cover.js';
@@ -15,12 +15,15 @@ import { compareTotal, justOverSlab } from '../frontend/shared/bill-check.js';
 
 const { numbers: sample } = JSON.parse(readFileSync(new URL('../frontend/photo/sample.json', import.meta.url)));
 
-/** Just enough of a JPEG for its size to be read. */
+/** One part of a JPEG: its marker, its length and its bytes. */
+const part = (marker, bytes) => Buffer.concat([Buffer.from([0xff, marker, (bytes.length + 2) >> 8, (bytes.length + 2) & 255]), Buffer.from(bytes)]);
+/** Every part a JPEG needs, in order. The picture inside is not a real one. */
 const jpeg = (width = 800, height = 1200) => {
   const size = Buffer.alloc(19);
   size.writeUInt16BE(0xffc0, 0); size.writeUInt16BE(17, 2); size[4] = 8;
   size.writeUInt16BE(height, 5); size.writeUInt16BE(width, 7);
-  return Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 4, 1, 2]), size]);
+  return Buffer.concat([Buffer.from([0xff, 0xd8]), part(0xdb, new Uint8Array(65)), size, part(0xc4, new Uint8Array(17)),
+    part(0xda, [1, 1, 0, 0, 63, 0]), Buffer.from([1, 2, 0xff, 0, 3, 0xff, 0xd0, 4, 0xff, 0xd9])]);
 };
 
 async function run(gemini, fn, photoLimits) {
@@ -194,19 +197,28 @@ test('the sample bill matches our own rates, its picture and its own total', () 
 });
 
 test('helpers handle odd input', () => {
-  assert.deepEqual(jpegSize(jpeg(800, 1200)), { width: 800, height: 1200 });
-  for (const bad of [null, Buffer.alloc(0), Buffer.from([0xff, 0xd8]), Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0]), jpeg(0, 5)]) assert.equal(jpegSize(bad), null);
+  assert.deepEqual(cleanJpeg(jpeg(800, 1200)), { width: 800, height: 1200, data: jpeg(800, 1200) });
+  for (const bad of [null, Buffer.alloc(0), Buffer.from([0xff, 0xd8]), Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0]), jpeg(0, 5)]) assert.equal(cleanJpeg(bad), null);
+  // Cut off anywhere, it is refused.
+  for (let end = 0; end < jpeg().length; end++) assert.equal(cleanJpeg(jpeg().subarray(0, end)), null, String(end));
+  // Extra details anywhere, and bytes after the end, are left out.
+  const secret = part(0xe1, Buffer.from('SECRET'));
+  const plain = jpeg();
+  const scan = plain.indexOf(Buffer.from([0xff, 0xda]));
+  const withExtras = Buffer.concat([plain.subarray(0, 2), secret, part(0xfe, Buffer.from('SECRET')), plain.subarray(2, scan), secret, plain.subarray(scan, -2), secret, plain.subarray(-2), Buffer.from('SECRET')]);
+  assert.deepEqual(cleanJpeg(withExtras).data, plain);
   assert.ok(Object.values(cleanNumbers(undefined)).every((v) => v === null));
   assert.deepEqual(factsAbout(cleanNumbers({})), []);
 });
 
 test('our own sums on a bill: total check and just over a slab', () => {
   const tariff = JSON.parse(readFileSync(new URL('../frontend/data/tariff.json', import.meta.url)));
-  assert.equal(compareTotal(sample).matches, true);
-  assert.equal(compareTotal({ ...sample, total: 12000 }).matches, false);
+  assert.equal(compareTotal(sample).match, 'exact');
+  assert.equal(compareTotal({ ...sample, total: sample.total + 4 }).match, 'close');
+  assert.equal(compareTotal({ ...sample, total: 12000 }).match, 'off');
   assert.equal(compareTotal({ ...sample, gst: null }), null);
   assert.deepEqual(justOverSlab(201, tariff), { over: 1, limit: 200 });
-  for (const units of [null, 0, 1, 100, 200, 221]) assert.equal(justOverSlab(units, tariff), null, String(units));
+  for (const units of [null, 0, 1, 100, 200, 200.1, 221]) assert.equal(justOverSlab(units, tariff), null, String(units));
   assert.deepEqual(justOverSlab(701, tariff), { over: 1, limit: 700 });
 });
 
