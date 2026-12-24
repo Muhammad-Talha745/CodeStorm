@@ -15,7 +15,7 @@ CodeStorm Karachi, Task 5: "a home energy helper that saves time and money." Thi
 | 6 | Bill photo (bonus) | Numbers are shown, corrected, then explained | Claude |
 | 7 | Polish | Both reviewers say `APPROVED` on the whole app | All |
 
-**Tech:** Node 22.13+, Express, built-in `node:sqlite`, plain HTML/CSS/JS. Gemini SDK `@google/genai`, model `gemini-3.5-flash-lite` with `gemini-helium` as backup, minimal thinking, `store: false` (Google docs, 2026-12-25). The key is in `.env` on the server only.
+**Tech:** Node 22.13+, Express, built-in `node:sqlite`, plain HTML/CSS/JS. Gemini SDK `@google/genai`, model `gemini-3.5-flash-lite` with `gemini-3.1-flash-lite` as backup, minimal thinking, `store: false` (Google docs, 2026-12-25). The key is in `.env` on the server only.
 
 ## How the bill is calculated
 Our code does every sum, on the phone, in `frontend/shared/bill.js`. Rates live only in `frontend/data/tariff.json`, with dates and sources.

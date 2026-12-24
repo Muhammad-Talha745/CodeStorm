@@ -25,7 +25,9 @@ function limitTo(max, address = (req) => req.ip) {
  */
 async function within(ms, res, call) {
   const stop = new AbortController();
-  const stopped = new Promise((_, reject) => { stop.signal.addEventListener('abort', () => reject(stop.signal.reason), { once: true }); });
+  let onStop;
+  const stopped = new Promise((_, reject) => { onStop = () => reject(stop.signal.reason); });
+  stop.signal.addEventListener('abort', onStop);
   stopped.catch(() => {}); // It may be rejected when nobody is waiting any more.
   const left = () => stop.abort(new Error('The person left'));
   const timer = setTimeout(() => stop.abort(new Error('Timed out')), ms);
@@ -37,6 +39,7 @@ async function within(ms, res, call) {
   } finally {
     clearTimeout(timer);
     res.off('close', left);
+    stop.signal.removeEventListener('abort', onStop);
   }
 }
 

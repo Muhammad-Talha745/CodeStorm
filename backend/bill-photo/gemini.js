@@ -3,9 +3,9 @@ import { GoogleGenAI } from '@google/genai';
 import { readyText } from './explain.js';
 import { FIELDS } from '../../frontend/shared/bill-numbers.js';
 
-// The light model is quick and read the sample bill correctly. The bigger one, often overloaded on the free plan,
-// steps in if the first fails. Together they stay under the 20 seconds that index.js allows.
-const MODELS = [{ model: 'gemini-3.5-flash-lite', ms: 8_000 }, { model: 'gemini-helium', ms: 11_000 }];
+// Both are light models: they answer in a few seconds, while the bigger ones were often overloaded on the free plan
+// (checked 2026-12-25). The second steps in if the first fails. Together they stay under the 20 seconds that index.js allows.
+const MODELS = [{ model: 'gemini-3.5-flash-lite', ms: 8_000 }, { model: 'gemini-3.1-flash-lite', ms: 11_000 }];
 const NO_SECOND_TRY = [400, 401, 403]; // A wrong key or request fails the same way on both.
 
 const readSchema = {
