@@ -2,6 +2,7 @@ import { LANGS, applyLang, getLang, setLang } from './lang.js';
 
 const PAGES = [
   { href: '/', en: 'Home', ur: 'ہوم', roman: 'Home' },
+  { href: '/bill/', en: 'Bill', ur: 'بل', roman: 'Bill' },
   { href: '/schedule/', en: 'Load-shedding', ur: 'لوڈ شیڈنگ', roman: 'Load-shedding', needs: 'scheduleEnabled' },
 ];
 
