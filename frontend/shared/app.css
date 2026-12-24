@@ -1,13 +1,15 @@
-/* Colours come from a Karachi meter box: green enamel, a warm bulb, a red warning plate. */
+/* White cards on warm paper, with orange for actions, charcoal for the main answer and red only for warnings. */
 :root {
-  --enamel: #0b5d57;
-  --enamel-dark: #083f3b;
-  --wall: #e6efec;
+  --enamel: #c2410c; /* Dark enough for white text on it, and for links on white. */
+  --enamel-dark: #2f2622;
+  --wall: #fffaf4;
+  --tint: #fff0df;
   --panel: #ffffff;
-  --ink: #10302d;
-  --ink-soft: #45605c;
-  --line: #b9ccc7;
-  --bulb: #ffbe2e;
+  --ink: #2b2420;
+  --ink-soft: #665850;
+  --line: #eaddd0;
+  --shadow: 0 2px 10px rgba(90, 50, 20, 0.07);
+  --bulb: #f7a23d;
   --danger: #b3261e;
   --danger-wall: #fdeae7;
   --bar: 4.1rem; /* Height of the menu at the bottom. */
@@ -36,27 +38,31 @@ a { color: var(--enamel); }
 bdi { white-space: nowrap; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--bulb); }
 
-.site-header { background: var(--enamel); color: #fff; }
+.site-header { background: var(--panel); border-bottom: 1px solid var(--line); }
 .site-header-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; max-width: 44rem; margin: 0 auto; padding: 0.6rem 1rem; }
-.site-name { color: #fff; font-weight: 800; font-size: 1.2rem; text-decoration: none; padding: 0.4rem 0; }
-.site-header select { width: auto; min-height: 44px; border: 2px solid #fff; border-radius: 6px; background: var(--enamel-dark); color: #fff; font: inherit; padding: 0 0.5rem; }
+.site-name { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--ink); font-weight: 800; font-size: 1.2rem; text-decoration: none; white-space: nowrap; padding: 0.4rem 0; }
+.site-header select { width: auto; min-height: 44px; border: 1px solid var(--ink-soft); border-radius: 10px; background: var(--panel); color: var(--ink); font: inherit; padding: 0 0.5rem; }
 .site-lang { display: flex; align-items: center; gap: 0.4rem; }
-.site-nav { position: fixed; z-index: 10; inset-inline: 0; bottom: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: var(--bar); padding-inline: max(0px, (100% - 44rem) / 2); background: var(--enamel); }
-.site-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; font-size: 0.78rem; line-height: 1.5; text-decoration: none; white-space: nowrap; border-top: 5px solid transparent; }
-.site-nav a[aria-current] { border-color: var(--bulb); background: var(--enamel-dark); font-weight: 700; }
-:is(.site-header, .site-nav) :focus-visible { outline-color: var(--bulb); outline-offset: -3px; box-shadow: none; }
+.site-nav { position: fixed; z-index: 10; inset-inline: 0; bottom: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: var(--bar); padding-inline: max(0px, (100% - 44rem) / 2); background: var(--panel); border-top: 1px solid var(--line); }
+.site-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--ink-soft); font-size: 0.78rem; line-height: 1.5; text-decoration: none; white-space: nowrap; border-top: 4px solid transparent; }
+.site-nav a[aria-current] { border-color: var(--enamel); background: var(--tint); color: var(--enamel); font-weight: 700; }
+.site-name img { width: 2.1rem; height: 2.1rem; }
+.site-name b { color: var(--enamel); font-weight: inherit; }
+:is(.site-header, .site-nav) :focus-visible { outline-offset: -3px; box-shadow: none; }
+@media (max-width: 26rem) { .site-lang .icon { display: none; } }
+@media (max-width: 21.5rem) { .site-header-row { gap: 0.5rem; } .site-name { font-size: 1rem; } .site-name img { width: 1.6rem; height: 1.6rem; } }
 @media (max-width: 23rem) { .site-nav a { font-size: 0.66rem; } }
 .icon { width: 1.6rem; height: 1.6rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; margin: 0 0 1rem; }
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0.6rem 1.25rem; border: 0; border-radius: 8px; background: var(--bulb); color: var(--ink); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 1rem; margin: 0 0 1rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0.6rem 1.25rem; border: 0; border-radius: 12px; background: var(--bulb); color: var(--ink); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { background: var(--line); cursor: not-allowed; }
-.btn-secondary { background: transparent; border: 2px solid var(--enamel); color: var(--enamel); }
+.btn-secondary { background: var(--panel); border: 2px solid var(--enamel); color: var(--enamel); }
 .field { display: grid; gap: 0.25rem; margin: 0 0 1rem; font-weight: 600; }
-.field :is(input, select, textarea) { width: 100%; min-height: 52px; padding: 0.5rem 0.75rem; border: 2px solid var(--ink-soft); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-weight: 400; }
-.notice { background: #fff6dd; border-inline-start: 6px solid var(--bulb); padding: 0.75rem 1rem; margin: 0 0 1rem; }
-.error { background: var(--danger-wall); border-inline-start: 6px solid var(--danger); padding: 0.75rem 1rem; margin: 0 0 1rem; }
+.field :is(input, select, textarea) { width: 100%; min-height: 52px; padding: 0.5rem 0.75rem; border: 2px solid var(--ink-soft); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-weight: 400; }
+.notice { background: var(--tint); border-radius: 12px; border-inline-start: 6px solid var(--bulb); padding: 0.75rem 1rem; margin: 0 0 1rem; }
+.error { background: var(--danger-wall); border-radius: 12px; border-inline-start: 6px solid var(--danger); padding: 0.75rem 1rem; margin: 0 0 1rem; }
 .tag-sample { display: inline-block; background: var(--ink); color: #fff; border-radius: 4px; padding: 0 0.5rem; font-size: 0.85rem; font-weight: 700; }
 .list { list-style: none; margin: 0 0 1rem; padding: 0; }
 .list > li { padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
@@ -65,3 +71,14 @@ bdi { white-space: nowrap; }
 .more > summary { padding: 0.7rem 0; min-height: 48px; font-weight: 700; color: var(--enamel); cursor: pointer; }
 
 @media (min-width: 40rem) { h1 { font-size: 2.5rem; } main { padding-top: 2rem; } }
+
+/* On a computer the menu sits in the header instead. */
+@media (min-width: 72rem) {
+  :root { --bar: 0rem; }
+  .site-header { position: sticky; z-index: 9; top: 0; }
+  .site-header-row { max-width: 66rem; min-height: 4rem; }
+  .site-nav { inset-block: 0 auto; width: 34rem; height: 4rem; margin-inline: auto; padding: 0; border: 0; background: none; }
+  .site-nav a { flex-direction: row; gap: 0.35rem; font-size: 0.85rem; border-top: 0; border-bottom: 4px solid transparent; }
+  .site-nav a[aria-current] { background: none; }
+  .site-nav .icon { width: 1.25rem; height: 1.25rem; }
+}

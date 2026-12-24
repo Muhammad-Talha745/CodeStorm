@@ -32,7 +32,7 @@
   min-height: 56px;
   padding: 0.65rem 0.85rem;
   border: 2px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--panel);
   color: var(--ink);
   font: inherit;
@@ -42,12 +42,12 @@
 .schedule-area-btn:hover,
 .schedule-area-btn:focus-visible {
   border-color: var(--enamel);
-  background: #f2f8f6;
+  background: var(--wall);
 }
 
 .schedule-area-btn[aria-pressed="true"] {
   border-color: var(--enamel);
-  background: #e5f3ef;
+  background: var(--tint);
 }
 
 .schedule-area-name {
@@ -68,8 +68,8 @@
 .schedule-countdown {
   margin: 0 0 1rem;
   padding: 1rem 1.1rem;
-  border-radius: 10px;
-  background: var(--enamel);
+  border-radius: 16px;
+  background: var(--enamel-dark);
   color: #fff;
 }
 

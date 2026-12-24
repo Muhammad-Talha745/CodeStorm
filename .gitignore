@@ -11,3 +11,5 @@ dist/
 node-compile-cache/
 
 var/
+
+.vercel/

@@ -107,7 +107,16 @@ renderNoMatch(els.emptyResult, {
 
 **Reminders:** a web page cannot remind reliably once it is closed. Offer an "Add to calendar" file (`.ics`) with an alarm, and page notifications only as an extra. Made-up times must carry `tag-sample`, and the calendar event title must start with "SAMPLE". Calendar events use the `Asia/Karachi` time zone, repeat weekly, and stop at `validTo`. If `validTo` is `null`, they repeat for 4 weeks only.
 
-## Going online: Cloudflare Quick Tunnel (chosen by the human, 2026-12-25)
+## Going online: Vercel (required by the event, 2026-12-25)
+Vercel deploys `main` by itself after every merge. `vercel.json` holds the settings: it serves `frontend/` itself, and `api/index.js` runs the API as one function.
+- **Settings to add on Vercel:** `GEMINI_API_KEY`, and `GEMINI_CALLS_PER_MINUTE` = `5`. Without a key, photo reading is off.
+- **Database:** in memory, filled from `backend/schedule/data.json` at each start. Nothing else is stored.
+- **Limits:** each running copy of the function counts its own Gemini calls, so Google's own quota is the real limit.
+- **Safety headers** are set in both `backend/app.js` and `vercel.json`. A test checks that they match.
+
+**Design:** Claude's simple layout with the teammate's logo, orange and white colours and cards.
+
+## Backup: Cloudflare Quick Tunnel (chosen by the human, 2026-12-25)
 The app runs on the laptop, and `cloudflared` gives it a public `https://….trycloudflare.com` address. No account needed.
 - **Limits:** works only while the laptop is awake and online with both programs running. A new tunnel may get a new address, so share the link late. Cloudflare says it is for testing, with no uptime guarantee.
 - **App:** port 3000, photo reading on, 5 Gemini calls a minute (set by the human). In Git Bash: `BEHIND_PROXY=1 GEMINI_CALLS_PER_MINUTE=5 node --env-file=.env backend/server.js`. Restarting only the app keeps the address.

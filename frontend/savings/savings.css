@@ -1,5 +1,5 @@
 section { margin-block-end: 2rem; }
-.save-best { background: var(--enamel); color: #fff; border-radius: 10px; padding: 1rem 1.1rem; font-size: 1.5rem; font-weight: 800; line-height: 1.3; text-wrap: balance; }
+.save-best { background: var(--enamel-dark); color: #fff; border-radius: 16px; padding: 1rem 1.1rem; font-size: 1.5rem; font-weight: 800; line-height: 1.3; text-wrap: balance; }
 html[lang="ur"] .save-best { line-height: 1.9; }
 .save-best bdi:last-of-type { color: var(--bulb); }
 .save-slab #slab-main { font-weight: 700; }
