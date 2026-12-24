@@ -1,21 +1,302 @@
-.photo-choice { display: flex; width: 100%; gap: 0.6rem; margin-bottom: 0.6rem; }
-.photo-file { position: relative; min-height: 4.2rem; font-size: 1.15rem; }
-/* With photo reading switched off, typing is the main thing to do. */
-[data-needs="photoEnabled"][hidden] ~ #type { background: var(--bulb); border: 0; color: var(--ink); }
-.photo-file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
-.photo-file:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
-.photo-tools { display: flex; flex-wrap: wrap; column-gap: 1.5rem; border: 0; margin: 0 0 0.5rem; padding: 0; }
-.photo-tools legend { font-weight: 600; padding: 0; }
-.photo-tools label, .photo-agree { display: flex; align-items: center; gap: 0.6rem; min-height: 48px; cursor: pointer; }
-.photo-agree { margin: 0 0 1rem; }
-:is(.photo-tools, .photo-agree) input { width: 1.5rem; height: 1.5rem; flex: none; accent-color: var(--enamel); }
-/* Smaller than the screen, so there is always room beside or below it to scroll the page. */
-#canvas, .photo-preview { display: block; max-width: 100%; max-height: 62vh; margin: 0 0 1rem; border: 2px solid var(--ink-soft); background: #fff; }
-#canvas { touch-action: none; cursor: crosshair; }
-.photo-buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.75rem; }
-.photo-link { border: 0; background: none; color: var(--enamel); font: inherit; text-decoration: underline; min-height: 44px; padding: 0; cursor: pointer; }
-details summary { min-height: 44px; padding: 0.5rem 0; font-weight: 700; cursor: pointer; }
-input[aria-invalid="true"] { border-color: var(--danger) !important; background: var(--danger-wall) !important; }
-.field small { font-weight: 400; color: var(--danger); }
-.photo-line { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-weight: 700; }
-.photo-line + p { margin: 0.25rem 0 0; }
+.photo-gap {
+  margin-top: 1.25rem;
+}
+
+.photo-upload-box {
+  border-top: 1px solid var(--border);
+  margin-top: 1.25rem;
+}
+
+.photo-dropzone {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  padding: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: center;
+}
+
+.photo-file {
+  position: relative;
+}
+
+.photo-file input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+
+.photo-file:focus-within {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+.photo-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.25rem;
+  border: 0;
+  margin: 0 0 0.75rem;
+  padding: 0;
+}
+
+.photo-tools legend {
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0;
+  margin-bottom: 0.25rem;
+}
+
+.photo-tools label,
+.photo-agree {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.photo-agree {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.85rem;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+:is(.photo-tools, .photo-agree) input {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+  accent-color: var(--navy);
+}
+
+#canvas,
+.photo-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 62vh;
+  margin: 0 0 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+#canvas {
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.photo-fields-grid {
+  display: grid;
+  gap: 0 1rem;
+}
+
+@media (min-width: 44rem) {
+  .photo-fields-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.photo-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 0.75rem 0;
+}
+
+.photo-link {
+  border: 0;
+  background: none;
+  color: var(--ink-secondary);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: underline;
+  min-height: 40px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.photo-link:hover {
+  color: var(--ink);
+}
+
+details summary {
+  min-height: 44px;
+  padding: 0.5rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--danger) !important;
+  background: var(--danger-bg) !important;
+}
+
+.field small {
+  font-weight: 500;
+  color: var(--danger);
+}
+
+/* Result Header + Segmented Language Toggle */
+.photo-result-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.photo-result-head h2 {
+  margin: 0;
+}
+
+.photo-lang-tabs {
+  display: inline-flex;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.photo-lang-tabs button {
+  min-height: 34px;
+  padding: 0.25rem 0.7rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.photo-lang-tabs button[aria-pressed="true"] {
+  background: var(--ke-orange);
+  color: #fff;
+}
+
+/* Horizontal Stacked Electricity vs Taxes Bar */
+.photo-split-card {
+  background: var(--surface-warm);
+  border: 1px solid var(--amber-border);
+  border-radius: 16px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1rem;
+}
+
+.photo-split-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.6rem;
+}
+
+.photo-split-bar {
+  display: flex;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #ececec;
+  margin-bottom: 0.65rem;
+}
+
+.photo-split-elec {
+  background: var(--ke-grad);
+}
+
+.photo-split-tax {
+  background: var(--ink);
+}
+
+.photo-split-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  font-size: 0.82rem;
+}
+
+.photo-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.photo-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+
+/* Skeleton shimmer */
+@keyframes shimmer {
+  0% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+  100% { opacity: 0.45; }
+}
+
+.photo-skeleton {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.skel-bar {
+  height: 62px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+
+.photo-lines > li {
+  background: var(--surface-subtle);
+  border: 1px solid #eeeeee;
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.photo-lines > li:last-child {
+  border-bottom: 1px solid #eeeeee;
+  margin-bottom: 0;
+}
+
+.photo-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+
+.photo-line bdi {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.photo-line + p {
+  margin: 0.3rem 0 0;
+  color: var(--ink-secondary);
+  font-size: 0.88rem;
+}
+
+.photo-source {
+  font-size: 0.82rem;
+}

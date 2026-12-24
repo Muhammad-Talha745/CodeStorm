@@ -114,7 +114,7 @@ Vercel deploys `main` by itself after every merge. `vercel.json` holds the setti
 - **Limits:** each running copy of the function counts its own Gemini calls, so Google's own quota is the real limit.
 - **Safety headers** are set in both `backend/app.js` and `vercel.json`. A test checks that they match.
 
-**Design:** Claude's simple layout with the teammate's logo, orange and white colours and cards.
+**Design:** the teammate's full design from `teammate-work` (chosen by the human), with two layout fixes for phones and mid-size windows.
 
 ## Backup: Cloudflare Quick Tunnel (chosen by the human, 2026-12-25)
 The app runs on the laptop, and `cloudflared` gives it a public `https://….trycloudflare.com` address. No account needed.

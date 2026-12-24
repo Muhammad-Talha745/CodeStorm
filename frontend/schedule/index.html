@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>When will my power go? | Bijli Buddy</title>
+  <title>Load-shedding Schedule | Bijli Buddy</title>
   <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/shared/app.css">
   <link rel="stylesheet" href="/schedule/schedule.css">
@@ -12,68 +12,171 @@
 </head>
 <body>
   <main>
-    <h1 data-en="When will my power go?" data-ur="میری بجلی کب جائے گی؟" data-roman="Meri bijli kab jayegi?">When will my power go?</h1>
-
-    <label class="field schedule-search" for="area-search">
-      <span data-en="Type your area or feeder name" data-ur="اپنے علاقے یا فیڈر کا نام لکھیں" data-roman="Apne ilaqay ya feeder ka naam likhein">Type your area or feeder name</span>
-      <div class="schedule-search-row">
-        <input id="area-search" type="search" autocomplete="off" spellcheck="false">
-        <button id="clear-search" type="button" class="btn btn-secondary schedule-clear-btn" hidden data-en="Clear" data-ur="صاف کریں" data-roman="Saaf karein">Clear</button>
+    <div class="page-header">
+      <div>
+        <h1
+          data-en="Load-Shedding Schedule"
+          data-roman="Load-Shedding ka Schedule"
+          data-ur="لوڈ شیڈنگ کا شیڈول"
+        >Load-Shedding Schedule</h1>
+        <p
+          class="page-subtitle"
+          data-en="Search 651 K-Electric feeders by name or grid station for live countdowns and calendar alerts."
+          data-roman="651 K-Electric feeders naam ya grid station se talash karein — live countdown aur calendar alerts ke saath."
+          data-ur="کراچی کے 651 کے الیکٹرک فیڈرز تلاش کریں — لائیو کاؤنٹ ڈاؤن اور کیلنڈر الرٹ کے ساتھ۔"
+        >Search 651 K-Electric feeders by name or grid station for live countdowns and calendar alerts.</p>
       </div>
-    </label>
-    <details id="feeder-help" class="more">
-      <summary data-en="What is a feeder?" data-ur="فیڈر کیا ہے؟" data-roman="Feeder kya hai?">What is a feeder?</summary>
-      <p data-en="A feeder is the power line that serves your street. Find its name at the top of your KE bill, in the KE Live app (Power tab), or by calling 118." data-ur="فیڈر وہ بجلی کی لائن ہے جو آپ کی گلی کو بجلی دیتی ہے۔ اس کا نام کے الیکٹرک بل کے اوپر والے حصے میں، KE Live ایپ (Power ٹیب) میں دیکھیں، یا 118 پر کال کریں۔" data-roman="Feeder woh bijli ki line hai jo aap ki gali ko bijli deti hai. Is ka naam KE bill ke upar walay hissay mein, KE Live app (Power tab) mein dekhein, ya 118 par call karein.">A feeder is the power line that serves your street. Find its name at the top of your KE bill, in the KE Live app (Power tab), or by calling 118.</p>
-    </details>
+    </div>
 
-    <p id="search-status" class="schedule-count" aria-live="polite"></p>
-    <div id="empty-result" class="notice" hidden role="status"></div>
-    <div id="load-error" class="error" hidden role="alert"></div>
-    <ul id="area-results" class="list schedule-results" aria-label="Matching areas"></ul>
+    <div class="schedule-layout">
+      <section class="card schedule-search-panel" aria-labelledby="search-heading">
+        <h2
+          id="search-heading"
+          data-en="Find your feeder or grid"
+          data-roman="Apna feeder ya grid dhoondein"
+          data-ur="اپنا فیڈر یا گرڈ تلاش کریں"
+        >Find your feeder or grid</h2>
 
-    <section id="schedule-view" hidden>
-      <span id="sample-tag" class="tag-sample" hidden data-en="SAMPLE" data-ur="نمونہ" data-roman="SAMPLE">SAMPLE</span>
-      <h2 id="selected-area-name" tabindex="-1"></h2>
-      <p id="selected-area-grid" class="quiet"></p>
-      <div id="expired-banner" class="error" hidden role="alert"></div>
+        <label class="field" for="area-search">
+          <span
+            data-en="Feeder name or grid station"
+            data-roman="Feeder ya grid station ka naam"
+            data-ur="فیڈر یا گرڈ اسٹیشن کا نام"
+          >Feeder name or grid station</span>
+          <div class="schedule-search-row">
+            <input
+              id="area-search"
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="e.g. Airport, Korangi, Baldia..."
+            >
+            <button
+              id="clear-search"
+              type="button"
+              class="btn btn-secondary schedule-clear-btn"
+              hidden
+              data-en="Clear"
+              data-roman="Saaf"
+              data-ur="صاف"
+            >Clear</button>
+          </div>
+        </label>
 
-      <section id="countdown-card" class="schedule-countdown">
-        <p id="countdown-label" class="schedule-countdown-label"></p>
-        <p id="countdown-when" class="schedule-countdown-when"></p>
-        <p id="countdown-left" class="schedule-countdown-label"></p>
-        <p id="countdown-time" class="schedule-countdown-time"></p>
-        <p id="countdown-detail"></p>
+        <p
+          class="quiet schedule-meta-line"
+          data-en="Find your feeder name at the top of your KE bill, in the KE Live app (Power tab), or by calling 118."
+          data-roman="Apne feeder ka naam KE bill ke upar walay hissay mein, KE Live app (Power tab) mein dekhein, ya 118 par call karein."
+          data-ur="اپنے فیڈر کا نام کے الیکٹرک بل کے اوپر والے حصے میں، KE Live ایپ (Power ٹیب) میں دیکھیں، یا 118 پر کال کریں۔"
+        >Find your feeder name at the top of your KE bill, in the KE Live app (Power tab), or by calling 118.</p>
+
+        <p id="search-status" class="schedule-count" aria-live="polite"></p>
+        <div id="empty-result" class="notice" hidden role="status"></div>
+        <div id="load-error" class="error" hidden role="alert"></div>
+        <ul id="area-results" class="list schedule-results" aria-label="Matching areas"></ul>
       </section>
 
-      <button id="download-ics" type="button" class="btn schedule-main-btn" data-en="Add to calendar" data-ur="کیلنڈر میں شامل کریں" data-roman="Calendar mein add karein">Add to calendar</button>
-      <p id="alert-note" class="quiet"></p>
-      <p id="reminder-status" class="schedule-count" aria-live="polite"></p>
-      <div id="meta-banner" class="notice"></div>
+      <section id="schedule-view" class="schedule-detail-panel" hidden>
+        <div id="expired-banner" class="error" hidden role="alert"></div>
 
-      <details class="more">
-        <summary data-en="More details" data-ur="مزید تفصیل" data-roman="Mazeed tafseel">More details</summary>
-        <h3 data-en="Today (Karachi time)" data-ur="آج (کراچی کا وقت)" data-roman="Aaj (Karachi ka waqt)">Today (Karachi time)</h3>
-        <p id="today-date" class="quiet"></p>
-        <ul id="today-list" class="list"></ul>
-        <p id="today-empty" class="quiet" hidden></p>
+        <!-- Dark Slate Navy Live Countdown Hero -->
+        <section id="countdown-card" class="schedule-countdown">
+          <div class="schedule-countdown-top">
+            <div class="schedule-status-badges">
+              <span id="sample-tag" class="tag-sample" hidden
+                data-en="SAMPLE"
+                data-roman="SAMPLE"
+                data-ur="نمونہ"
+              >SAMPLE</span>
+              <span id="selected-area-grid" class="schedule-grid-pill"></span>
+            </div>
+            <h2 id="selected-area-name" class="schedule-selected-name"></h2>
+          </div>
 
-        <h3 data-en="The whole week" data-ur="پورا ہفتہ" data-roman="Poora hafta">The whole week</h3>
-        <ul id="weekly-list" class="list"></ul>
+          <div class="schedule-countdown-body">
+            <div id="countdown-label" class="schedule-countdown-label"></div>
+            <div id="countdown-time" class="schedule-countdown-time mono"></div>
+            <p id="countdown-detail" class="schedule-countdown-detail"></p>
+          </div>
+        </section>
 
-        <h3 data-en="Reminder" data-ur="یاد دہانی" data-roman="Yaad-dihani">Reminder</h3>
-        <label class="field" for="alert-minutes">
-          <span data-en="Remind me before the cut" data-ur="بجلی جانے سے پہلے یاد دلائیں" data-roman="Bijli jane se pehle yaad dilayein">Remind me before the cut</span>
-          <select id="alert-minutes">
-            <option value="10">10</option>
-            <option value="15" selected>15</option>
-            <option value="30">30</option>
-            <option value="60">60</option>
-          </select>
-        </label>
-        <button id="browser-notify" type="button" class="btn btn-secondary" data-en="Alert me on this page (keep it open)" data-ur="اسی صفحے پر بتائیں (صفحہ کھلا رکھیں)" data-roman="Isi page par batayein (page khula rakhein)">Alert me on this page (keep it open)</button>
-        <p id="notify-status" class="schedule-count" aria-live="polite"></p>
-      </details>
-    </section>
+        <div id="meta-banner" class="notice"></div>
+
+        <section class="card" aria-labelledby="today-heading">
+          <div class="schedule-section-head">
+            <h2
+              id="today-heading"
+              data-en="Today's cuts (Karachi time)"
+              data-roman="Aaj ki load-shedding (Karachi waqt)"
+              data-ur="آج کی لوڈ شیڈنگ (کراچی کا وقت)"
+            >Today's cuts (Karachi time)</h2>
+            <p id="today-date" class="quiet mono schedule-today-date"></p>
+          </div>
+          <ul id="today-list" class="list schedule-today-list"></ul>
+          <p id="today-empty" class="quiet" hidden></p>
+        </section>
+
+        <section class="card" aria-labelledby="reminder-heading">
+          <h2
+            id="reminder-heading"
+            data-en="Calendar & outage alerts"
+            data-roman="Calendar aur outage alerts"
+            data-ur="کیلنڈر اور لوڈ شیڈنگ الرٹس"
+          >Calendar & outage alerts</h2>
+          <p
+            class="quiet"
+            data-en="Add this schedule to your phone calendar so alerts work reliably even when the browser is closed."
+            data-roman="Schedule apne phone ke calendar mein add karein taake browser band hone par bhi alert mile."
+            data-ur="شیڈول کو اپنے فون کے کیلنڈر میں شامل کریں تاکہ براؤزر بند ہونے پر بھی الرٹ ملے۔"
+          >Add this schedule to your phone calendar so alerts work reliably even when the browser is closed.</p>
+
+          <label class="field" for="alert-minutes">
+            <span
+              data-en="Alert before cut"
+              data-roman="Kitni der pehle alert mile"
+              data-ur="لوڈ شیڈنگ سے کتنی دیر پہلے الرٹ ملے"
+            >Alert before cut</span>
+            <select id="alert-minutes">
+              <option value="10">10</option>
+              <option value="15" selected>15</option>
+              <option value="30">30</option>
+              <option value="60">60</option>
+            </select>
+          </label>
+
+          <div class="schedule-actions">
+            <button
+              id="download-ics"
+              type="button"
+              class="btn"
+              data-en="Add to calendar (.ics)"
+              data-roman="Calendar mein add karein (.ics)"
+              data-ur="کیلنڈر میں شامل کریں (.ics)"
+            >Add to calendar (.ics)</button>
+
+            <button
+              id="browser-notify"
+              type="button"
+              class="btn btn-secondary"
+              data-en="Browser alert (while open)"
+              data-roman="Browser alert (jab page khula ho)"
+              data-ur="براؤزر الرٹ (جب صفحہ کھلا ہو)"
+            >Browser alert (while open)</button>
+          </div>
+          <p id="reminder-status" class="schedule-count" aria-live="polite"></p>
+        </section>
+
+        <section class="card" aria-labelledby="weekly-heading">
+          <h2
+            id="weekly-heading"
+            data-en="Weekly schedule"
+            data-roman="Hafte ka schedule"
+            data-ur="ہفتہ وار شیڈول"
+          >Weekly schedule</h2>
+          <ul id="weekly-list" class="list"></ul>
+        </section>
+      </section>
+    </div>
   </main>
 </body>
 </html>
