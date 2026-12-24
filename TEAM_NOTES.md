@@ -1,7 +1,7 @@
 # Bijli Buddy: plan and contract
 
 CodeStorm Karachi, Task 5: "a home energy helper that saves time and money." This replaces Mehfooz.
-**Status:** plan approved by the human on 2026-12-24. Features 1 to 3 are done. Next: 4, go online with https.
+**Status:** plan approved by the human on 2026-12-24. Features 1 to 6 are done. Next: 7, polish.
 
 ## Build order
 
@@ -10,9 +10,9 @@ CodeStorm Karachi, Task 5: "a home energy helper that saves time and money." Thi
 | 1 | Basic app, README, pushed early | `npm install` and `npm start` work; the teammate can start | Claude | (done)
 | 2 | Bill estimate | Appliances give units and a full bill, line by line | Claude | (done, both approved)
 | 3 | Savings and slab warning | Changes ranked in rupees; warning shows the next and previous slab | Claude (done, both approved) |
-| 4 | Online with https | Opens on a phone (the human chooses the host) | Claude |
-| 5 | Join the schedule | Areas, times and reminders work inside the app | Teammate, then Claude |
-| 6 | Bill photo (bonus) | Numbers are shown, corrected, then explained | Claude |
+| 4 | Online with https | Opens on a phone (the human chooses the host) | Claude (done, Cloudflare Quick Tunnel) |
+| 5 | Join the schedule | Areas, times and reminders work inside the app | Teammate, then Claude (done, both approved) |
+| 6 | Bill photo (bonus) | Numbers are shown, corrected, then explained | Claude (done, both approved) |
 | 7 | Polish | Both reviewers say `APPROVED` on the whole app | All |
 
 **Tech:** Node 22.13+, Express, built-in `node:sqlite`, plain HTML/CSS/JS. Gemini SDK `@google/genai`, model `gemini-3.5-flash-lite` with `gemini-3.1-flash-lite` as backup, minimal thinking, `store: false` (Google docs, 2026-12-25). The key is in `.env` on the server only.
@@ -110,10 +110,9 @@ renderNoMatch(els.emptyResult, {
 ## Going online: Cloudflare Quick Tunnel (chosen by the human, 2026-12-25)
 The app runs on the laptop, and `cloudflared` gives it a public `https://….trycloudflare.com` address. No account needed.
 - **Limits:** works only while the laptop is awake and online with both programs running. A new tunnel may get a new address, so share the link late. Cloudflare says it is for testing, with no uptime guarantee.
-- **App:** port 3000 with `BEHIND_PROXY=1`. While `GEMINI_API_KEY` is set to empty, photo reading is off.
+- **App:** port 3000, photo reading on, 5 Gemini calls a minute (set by the human). In Git Bash: `BEHIND_PROXY=1 GEMINI_CALLS_PER_MINUTE=5 node --env-file=.env backend/server.js`. Restarting only the app keeps the address.
 - **Tunnel:** `var/cloudflared/cloudflared.exe` (2026.12.2, checksum checked). `var/` is not in Git; `creds.json` there is secret.
 - **If `cloudflared tunnel --url http://localhost:3000` times out** (it did on 2026-12-25): request the address with a direct POST to `https://api.trycloudflare.com/tunnel`, save its credentials in `creds.json`, then use `tunnel --url http://localhost:3000 run --credentials-file creds.json <id>`.
-- **Before photo reading goes on:** the human reads the real limits in Google AI Studio, and `GEMINI_CALLS_PER_MINUTE` is set below them.
 - **Visitor addresses:** only the last address in `X-Forwarded-For`, the one Cloudflare adds, is trusted. People on one Wi-Fi count as one visitor: 10 photos and 120 explanations a minute.
 - **Data:** nothing on the server has to survive a restart. Personal settings stay on each phone, and do not move from localhost to a new address.
 
