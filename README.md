@@ -60,6 +60,6 @@ The plan and API contract are in [TEAM_NOTES.md](TEAM_NOTES.md).
 | Tool | Used for |
 |---|---|
 | Claude Code (Anthropic) | Planning and writing code |
-| Codex (OpenAI) | Code review and tests |
-| Antigravity (Google) | Testing the app in a browser |
+| Codex (OpenAI) | Code review and tests. Our teammate also used it for the load-shedding schedule |
+| Antigravity (Google) | Testing the app in a browser. Our teammate also used it for the load-shedding schedule |
 | Gemini API (Google), model `gemini-3.5-flash-lite`, with `gemini-3.1-flash-lite` as backup | In the app: reading a bill photo and explaining its lines. All sums are done by our own code |
