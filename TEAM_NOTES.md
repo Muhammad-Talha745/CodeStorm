@@ -1,105 +1,109 @@
-# Mehfooz: plan and contract
+# Bijli Buddy: plan and contract
 
-CodeStorm Karachi, Task 3: "a safety app that gets help moving in one tap."
-**Status:** Auditor approved this plan (0 blockers, 0 majors). Waiting for the human's approval. Nothing is built yet.
+CodeStorm Karachi, Task 5: "a home energy helper that saves time and money." This replaces Mehfooz.
+**Status:** Auditor checked it once (1 blocker, 4 majors); all are fixed in this version, which Auditor has not re-checked. Waiting for the human's approval. Nothing is built yet.
 
-## Plan
+## Build order
 
-| # | Feature | Done when | Owner | Status |
-|---|---|---|---|---|
-| 1 | Basic app: server, home page, emergency bar, shared location code, README | Runs with `npm install` and `npm start`; the teammate can plug in Spots | Claude | todo |
-| 2 | SOS and trusted contacts | One tap opens a ready message; SMS works when WhatsApp, location or internet fails | Claude | todo |
-| 3 | Nearest help | Closest hospitals and police stations from the saved file, with call and directions | Claude | todo |
-| 4 | Works offline | After one visit, SOS, contacts and the nearest list open with no internet | Claude | todo |
-| 5 | Unsafe spots | Mark a manhole or broken light with a photo and location | Teammate | todo |
-| 6 | Voice note (bonus) | Speech becomes an editable message; the app works fully without it | Claude | todo |
-| 7 | Join everything, demo polish | Both reviewers say `APPROVED` on the whole app | All | todo |
+| # | Feature | Done when | Owner |
+|---|---|---|---|
+| 1 | Basic app, README, pushed early | `npm install` and `npm start` work; the teammate can start | Claude |
+| 2 | Bill estimate | Appliances give units and a full bill, line by line | Claude |
+| 3 | Savings and slab warning | Changes ranked in rupees; warning shows the next and previous slab | Claude |
+| 4 | Online with https | Opens on a phone (the human chooses the host) | Claude |
+| 5 | Join the schedule | Areas, times and reminders work inside the app | Teammate, then Claude |
+| 6 | Bill photo (bonus) | Numbers are shown, corrected, then explained | Claude |
+| 7 | Polish | Both reviewers say `APPROVED` on the whole app | All |
 
-Each feature is committed on `my-work` and reviewed. The human approves every push. Feature 1 is pushed first.
+**Tech:** Node 22.13+, Express, built-in `node:sqlite`, plain HTML/CSS/JS. Gemini SDK `@google/genai`, model `gemini-helium`, `store: false` (Google docs, 2026-12-24). The key is in `.env` on the server only.
 
-### How each part behaves
-- **SOS:** location is prepared when the page opens (if already allowed). On tap, the SOS screen shows at once with an editable message and working buttons.
-  - Recent location ready: WhatsApp opens on that same tap, to the main contact.
-  - Not ready: our own 4-second limit runs, because the browser's limit does not count the permission question. If location arrives in time we add it and try to open WhatsApp. After that nothing opens by itself: the user taps a button. We never auto-open if the user has started typing or tapped something.
-  - The buttons always stay: WhatsApp for each contact, SMS for each contact, and "Copy message". No group SMS: it can lose the text on iPhone and shows contacts each other's numbers.
-  - Numbers are saved in international form (03001234567 becomes +923001234567).
-  - We say when a contact is added that opening WhatsApp passes it the number and message, with location, before Send is pressed.
-- **No location:** the message still opens, says the location is not available, and has a box to type a landmark. An old or rough location is labelled with its age and accuracy.
-- **No contacts yet:** SOS shows the emergency bar and a short "add a contact" form.
-- **Always shown on SOS:** "You must press Send. / Send ka button aap ko khud dabana hai." We never show "sent" or "help is coming".
-- **Nearest help:** distance is a straight line, and says so. Without location, the user picks a Karachi area from a list saved in the project, and distances say "from the centre of (area)". Each place has call, directions (Google Maps link) and coordinates to copy when offline. If a place has no number, it offers 1122 (hospital) or 15 (police), labelled as the emergency number and not the place's own.
-- **Offline:** all Claude's pages, their files and `places.json` are saved on the first visit, and only then do we show "Ready offline". Map pictures are not saved, which OpenStreetMap's rules require.
-- **Voice:** record up to 60 seconds. The app picks an audio format the phone supports, and turns the microphone off when finished or when leaving the page. The user sees "What we heard" next to the short message, edits it, and must tap "I checked this, use it" or "Use my own words". Nothing goes to SOS by itself. If Gemini fails or is slow (15 seconds), they type instead, and typed text is never lost.
-- **Test mode:** with `APP_TEST_MODE=1`, every call, SMS and WhatsApp button shows its link in a box instead of opening it, under a "TEST MODE" banner. The server writes the mode into each HTML page, so it also holds offline. Testing runs on port 3001, the normal app on port 3000, so saved pages never mix. Real app opening needs a short check by a human on a phone, to a teammate's number.
+## How the bill is calculated
+Our code does every sum, on the phone, in `frontend/shared/bill.js`. Rates live only in `frontend/data/tariff.json`, with dates and sources.
 
-### Tech
-- Node 22.13 or newer, Express, built-in `node:sqlite` (nothing to compile), plain HTML/CSS/JS, Leaflet stored in the project.
-- Gemini: SDK `@google/genai`, model `gemini-helium` (stable, has a free tier, accepts audio), `client.interactions.create` with a JSON schema and `store: false`. Checked in Google's docs on 2026-12-24.
-- Map data: OpenStreetMap, ODbL, credit "© OpenStreetMap contributors" on every page that uses it. A trial download found 890 hospitals and 145 police stations, but only about 43 with a phone field.
+- **Units** = watts x number x hours a day x days / 1000 (30 days unless changed). Add all appliances first, then round once to a whole unit (half goes up). Rupees are rounded only at the end.
+- **Rates and fixed charge:** all the task's figures match S.R.O. 279(I)/2026, Annex C, "K-Electric Consumers".
+  - Unprotected: every unit at the rate of the slab reached. Protected: first 100 units at 10.54, the rest at 13.01. Lifeline: every unit at one rate, no fixed charge.
+  - Fixed charge = slab rate x sanctioned load in kW.
+- **Added per unit:** fuel adjustment 2.86 (S.R.O. 2353(I)/2026) and quarterly 1.1948 (S.R.O. 2356(I)/2026), both for December 2026 to February 2027 bills; surcharge 3.23, or 0.43 for protected (K-Electric's calculator). Lifeline pays none of these.
+- **Duty** 1.5% of energy + fuel + quarterly, none up to 20 units. **GST** 18% of everything above, including the fixed charge.
+- **Test case:** 320 units, 2 kW, unprotected gives Rs 17,691.51 (target about 17,692).
+- **More test values (2 kW):** unprotected 200 = 9,366.67; 201 = 10,536.65; 300 = 15,319.51; 301 = 16,697.13. Protected 100 = 2,270.76; 101 = 2,527.71; 200 = 4,601.35. Lifeline (1 kW) 50 = 236.55; 51 = 472.78; 100 = 927.02. Auditor worked these out independently.
+- **Not certain, and said in the app:** K-Electric's page says duty is on "variable charges" only, which would be about Rs 23 less in the test case. After February 2027 the two adjustments expire, and the app says the rates are out of date.
+- **Left out, and said in the app:** time-of-use meters, the city charge (MUCT), 7.5% income tax for people not on the taxpayer list with bills of Rs 25,000 or more, TV fee, arrears and late fees.
 
-### Privacy
-Contacts, the SOS message and the user's position are never sent to our server. They leave the phone when the user opens WhatsApp or SMS (WhatsApp gets the draft before Send is pressed) or opens a map or directions link. Unsafe spots are different: the pin, note and photo go to our server and are public. Voice audio goes to Google only after a clear notice. On the free tier Google may use it to improve its products, and the notice says so. The server does not save audio.
+**Which rate applies:** the user's history answers are kept separately from this month's units, and the class is worked out again for every "what if".
+- Lifeline: single phase, 1 kW or less, 100 units or less now and in each of the last 12 months. Over 100 now, it becomes protected if that history allows.
+- Protected: 200 units or less in each of the last 6 months, and now. Over 200 it becomes unprotected, and we say that a real month over 200 also affects the next 6 months.
 
-### Risks
-- **Phones need HTTPS** for location and microphone. `localhost` works on the laptop, but a phone demo needs a hosted or tunnel address.
-- **Data quality:** some OpenStreetMap "hospitals" are small clinics. We show the "emergency" label only where the data has it, and tell people to call first.
-- **Emergency numbers:** Chhipa's own site lists 1020. Karachi Police lists 15, 115 and 1122. We have not tested that they answer, and Edhi 115 had a reported outage in 2020.
-- **Map pictures need internet.** The lists and SOS do not.
+**Savings:** each idea changes one appliance (fewer hours, or fewer watts for a replacement), and the whole bill is recalculated. Ideas are ranked by rupees saved against the same starting bill, ideas that save nothing are hidden, and each is worked out on its own, so they are not added together. Buying costs are not included, and we say so.
 
-## Folder contract
+**Slab warning:** shows units left before the next slab and what crossing costs, or how few units to cut to drop a slab. It finds the smallest whole number of minutes a day for a chosen appliance, using the unrounded units. At exactly 200 it says "the next unit moves you up", not "0 units". It says when no realistic cut is enough. Every result says "Estimate / Andaza".
+
+## Bill photo
+1. Google's free plan says not to send personal data. So the notice says: cover your name, address, account number, meter number and any barcode or QR code; the photo goes to Google, which may use it to improve its products.
+2. On the phone, the user crops the photo and blacks out private parts, sees exactly what will be sent, and must tap to confirm. The new image has no hidden data. Typing the numbers by hand is always offered first.
+3. The server checks the real file type and size (25 megapixels at most), keeps it in memory only, and never logs the image or Gemini's replies.
+4. Gemini reads the numbers. The user checks and corrects them; unread numbers stay empty.
+5. Gemini writes a simple explanation for each named line, without any numbers; text with a number in it is thrown away. Our code puts the corrected numbers beside each line, so labels and amounts cannot be mixed up. If Gemini fails or takes over 20 seconds, our own ready-made text is shown.
+
+**The demo uses a made-up bill, labelled "Sample", never a real one.** Without a key or internet to Google, everything except photo reading still works.
+
+## Branches
+- We work on `my-work`. The teammate works on `teammate-work`, started from `my-work`, only in `frontend/schedule/`, `backend/schedule/` and `tests/schedule/`.
+- They open a pull request from `teammate-work` into `my-work`, and a human merges it. When everything works, the human merges `my-work` into `main`.
+- **Claude, Auditor and Tester never switch to, commit to or push `teammate-work`**, and never edit those three folders.
+
+## Folders
 
 ```
-backend/
-  server.js        starts the app                         Claude
-  app.js           createApp(), mounts everything         Claude
-  db.js            opens SQLite                           Claude
-  voice/           Gemini                                 Claude
-  spots/           index.js and anything it needs         TEAMMATE ONLY
-frontend/
-  index.html       home and SOS                           Claude
-  contacts/  nearest/  voice/                             Claude
-  shared/          app.css, emergency-bar.js, location.js Claude
-  vendor/leaflet/                                         Claude
-  data/places.json                                        Claude
-  spots/           index.html, spots.js, spots.css        TEAMMATE ONLY
-scripts/fetch-places.js    refreshes places.json          Claude
-tests/                     Auditor; Spots tests in tests/spots/
-var/                       database and photos, not in Git
+backend/   server.js  app.js  db.js  errors.js  bill-photo/     Claude
+backend/schedule/                                               TEAMMATE
+frontend/  index.html  bill/  savings/  photo/                  Claude
+frontend/shared/  app.css  layout.js  lang.js  bill.js          Claude
+frontend/data/    tariff.json  appliances.json                  Claude
+frontend/schedule/                                              TEAMMATE
+tests/  (Auditor)      tests/schedule/                          TEAMMATE
+var/    database, not in Git
 ```
 
-The teammate works on a branch named `spots`, made from `my-work`, and opens a pull request into `my-work`, which a human merges. This is the one exception to "work only on `my-work`"; it does not apply to the agents. Ask Claude before changing any file outside the two Spots folders and `tests/spots/`.
+## Schedule contract: what the basic app gives the teammate
+**Page:** create `frontend/schedule/index.html`; it opens at `/schedule/`. Files beside it are at `/schedule/<file>`. In `<head>` add:
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/shared/app.css">
+<script type="module" src="/shared/layout.js"></script>
+```
+Put the content in `<main>`. `layout.js` adds the header, menu and language button by itself.
 
-### What the basic app gives Spots
-- **Server:** `backend/spots/index.js` exports `createSpotsRouter({ db, uploadsDir })` (ES module) and returns an Express router. The app mounts it at `/api/spots`.
-- **Before Spots exists:** `spotsEnabled` is true only when both `backend/spots/index.js` and `frontend/spots/index.html` exist. Until then home shows "Coming soon" with no link, and `/api/spots` returns 503 `SPOTS_OFF`.
-- **Database:** `db` is a `node:sqlite` `DatabaseSync`. Spots creates its own table with `CREATE TABLE IF NOT EXISTS spots`.
-- **Installed already:** `multer` for uploads and `sharp` for photos. `uploadsDir` is `var/uploads/spots`.
-- **Page:** `/spots/`. Load `/shared/app.css`, `/vendor/leaflet/leaflet.css`, `/vendor/leaflet/leaflet.js` (gives `window.L`) and `<script type="module" src="/shared/emergency-bar.js"></script>`, which adds the emergency bar by itself.
-- **Location:** `import { getLocation } from '/shared/location.js'`, then `await getLocation({ timeoutMs })` gives `{ lat, lng, accuracyM, timestamp }` (timestamp in milliseconds) or throws an error with `code` `DENIED`, `UNAVAILABLE`, `TIMEOUT` or `UNSUPPORTED`.
+**API:** create `backend/schedule/index.js` with `export function createScheduleRouter({ db }) { ... }` returning an Express router. The app finds it by itself and connects it at `/api/schedule`, so `router.get('/areas')` answers `/api/schedule/areas`. JSON bodies are already read. `db` is a `node:sqlite` `DatabaseSync`; create tables with `CREATE TABLE IF NOT EXISTS schedule_...`.
 
-## API contract
+**Until both files exist:** the home page says "Coming soon", and `/api/schedule` returns 503 `SCHEDULE_OFF`.
 
-Every error looks like `{ "error": { "code": "BAD_INPUT", "message": "..." } }`. Times are ISO 8601 in UTC. There is no login, so writing routes have rate limits.
+**Errors:** `import { ApiError } from '../errors.js'`, then `throw new ApiError(400, 'BAD_INPUT', 'message')`.
+
+**Shared styles (classes):** `card`, `btn`, `btn-secondary`, `field` (label with input), `notice`, `error`, `tag-sample`, `list`. Own styles go in `frontend/schedule/schedule.css`, with names starting `schedule-`.
+
+**Language:** `import { getLang, onLangChange } from '/shared/lang.js'`; values are `en`, `ur` and `roman`. Saved settings on the phone start with `bb.schedule.`.
+
+**Must not touch:** anything outside their three folders, including `package.json`, `backend/app.js`, `backend/db.js`, `frontend/index.html`, `frontend/shared/`, `TEAM_NOTES.md`, `AGENTS.md` and `CLAUDE.md`. If they need a package or a shared change, they ask Claude.
+
+**Run:** `npm install`, `npm start`, open `http://localhost:3000/schedule/`. Tests: `npm test`.
+
+**Reminders:** a web page cannot remind reliably once it is closed. Offer an "Add to calendar" file (`.ics`) with an alarm, and page notifications only as an extra. Made-up times must carry `tag-sample`, and the calendar event title must start with "SAMPLE". Calendar events use the `Asia/Karachi` time zone, repeat weekly, and stop at `validTo`.
+
+## API
+Errors are always `{ "error": { "code", "message" } }`. There is no login.
 
 | Route | Input | Success | Errors |
 |---|---|---|---|
-| `GET /api/health` | none | 200 `{ ok: true }` | |
-| `GET /api/config` | none | 200 `{ voiceEnabled, spotsEnabled, testMode }` | |
-| `POST /api/voice-message` | raw audio body, `Content-Type` `audio/webm`, `audio/mp4`, `audio/ogg` or `audio/wav`, 5 MB at most | 200 `{ transcript, message, language }`; language is `ur`, `roman-ur`, `en` or `mixed` | 400 `BAD_INPUT`, 413 `TOO_LARGE`, 415 `BAD_TYPE`, 422 `NO_SPEECH`, 429 `RATE_LIMITED`, 502 `AI_FAILED`, 503 `VOICE_OFF` |
-| `GET /api/spots` | none | 200 `{ spots: [Spot] }`, newest first, 500 at most | 503 `SPOTS_OFF` |
-| `POST /api/spots` | multipart: `type`, `lat`, `lng`, `note` (optional, 300 characters), `photo` (JPEG, PNG or WebP, 5 MB at most) | 201 `{ spot: Spot }` | 400, 413, 415, 429, 503 |
-| `GET /api/spots/:id/photo` | none | 200 image | 404 `NOT_FOUND` |
+| `GET /api/health` | | `{ ok: true }` | |
+| `GET /api/config` | | `{ photoEnabled, scheduleEnabled }` | |
+| `GET /api/schedule/areas` | | `{ areas: [{ id, name, nameUr }] }` | 503 |
+| `GET /api/schedule?area=ID` | area id | `{ area, slots: [{ days: [0-6], start, end }], validFrom, validTo, source, updatedAt, isSample }` | 400, 404, 503 |
+| `POST /api/bill-photo` | raw JPEG, PNG or WebP, 5 MB at most | `{ numbers: { units, sanctionedLoadKw, billMonth, energy, fixed, fuel, quarterly, surcharge, duty, gst, total } }`, each may be `null` | 400, 413, 415, 422 `NOT_A_BILL`, 429, 502, 503 `PHOTO_OFF` |
+| `POST /api/bill-explain` | `{ numbers, language: "en" \| "ur" \| "roman" }` | `{ lines: [{ field, text }], source: "gemini" \| "builtin" }` | 400, 429 |
 
-`Spot` = `{ id, type: "manhole" | "light", lat, lng, note, photoUrl, isSample, createdAt }`. `isSample` is set by the server only, and the page must label it "Sample".
+Days: 0 is Sunday. Times are Karachi time, `HH:MM`; an `end` earlier than `start` means the next day (Sunday 23:00 to 01:00 ends on Monday), and `end` equal to `start` is not allowed. `validFrom` and `validTo` are dates, `YYYY-MM-DD`. After `validTo` the page says the schedule is out of date. `billMonth` is `YYYY-MM`. Amounts are rupees; `fuel` and `quarterly` may be negative.
 
-**For Spots:**
-- Shrink the photo in the browser, and always re-save it on the server with `sharp` (limit 25 megapixels, longest side 1600 px, no metadata). Someone can skip the browser step, and originals can hide the owner's location. Never store or serve the original.
-- Choose the file name on the server. Show notes as text, never as HTML. Keep `lat` 24.5 to 25.7 and `lng` 66.4 to 67.7.
-- Before sending, tell the user that the photo and pin are public, and to avoid faces and number plates.
-
-**Gemini rule:** the message may only contain what was said. If it has a number that is not in the transcript, the server returns the transcript as the message. That check cannot catch every added fact, so the user's own check above is required. `Content-Type` may include codec details, such as `audio/webm;codecs=opus`.
-
-**`places.json`:** `{ source, licence, fetchedAt, areas: [{ name, nameUr, lat, lng }], places: [{ id, kind: "hospital" | "police", name, nameUr, lat, lng, phone, emergency }] }`. `phone` is `null` unless OpenStreetMap has a valid one. There is no server route: the phone does the sorting, so it works offline.
-
-## AI tools used (will also be in the README)
-Claude Code (planning, code), Codex (code review, tests), Antigravity (testing in the browser), Gemini API (voice note feature).
+## AI tools (also in the README)
+Claude Code (planning, code), Codex (review, tests), Antigravity (browser testing), Gemini API (bill photo).
