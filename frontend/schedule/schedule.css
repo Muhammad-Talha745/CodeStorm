@@ -1,3 +1,22 @@
+.schedule-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 60rem) {
+  .schedule-layout {
+    grid-template-columns: minmax(20rem, 1fr) 1.35fr;
+    gap: 1.25rem;
+  }
+
+  .schedule-search-panel {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+
 .schedule-search-row {
   display: flex;
   gap: 0.5rem;
@@ -10,17 +29,27 @@
 
 .schedule-clear-btn {
   min-width: 52px;
-  padding: 0 0.9rem;
+  padding: 0 0.85rem;
 }
 
 .schedule-results {
   max-height: 22rem;
   overflow-y: auto;
-  margin-top: 0.75rem;
+  margin-top: 0.65rem;
+  margin-bottom: 0;
+  padding-inline-end: 0.2rem;
+}
+
+@media (min-width: 60rem) {
+  .schedule-results {
+    max-height: calc(100dvh - 19rem);
+    min-height: 15rem;
+  }
 }
 
 .schedule-results > li {
-  padding: 0.35rem 0;
+  padding: 0.25rem 0;
+  border-bottom: 0;
 }
 
 .schedule-area-btn {
@@ -29,73 +58,170 @@
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
-  min-height: 56px;
+  min-height: 54px;
   padding: 0.65rem 0.85rem;
-  border: 2px solid var(--line);
-  border-radius: 12px;
-  background: var(--panel);
+  border: 1px solid #eeeeee;
+  border-radius: 13px;
+  background: var(--surface-subtle);
   color: var(--ink);
   font: inherit;
   cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
 }
 
 .schedule-area-btn:hover,
 .schedule-area-btn:focus-visible {
-  border-color: var(--enamel);
-  background: var(--wall);
+  border-color: var(--ke-amber);
+  background: var(--surface-warm);
 }
 
 .schedule-area-btn[aria-pressed="true"] {
-  border-color: var(--enamel);
-  background: var(--tint);
+  border-color: var(--ke-orange);
+  background: var(--surface-warm);
+  color: var(--ink);
+  box-shadow: inset 4px 0 0 var(--ke-orange);
+}
+
+html[dir="rtl"] .schedule-area-btn[aria-pressed="true"] {
+  box-shadow: inset -4px 0 0 var(--ke-orange);
+}
+
+.schedule-area-btn[aria-pressed="true"] .schedule-area-grid {
+  color: var(--ke-red);
 }
 
 .schedule-area-name {
-  font-weight: 700;
-  font-size: 1.05rem;
+  font-weight: 600;
+  font-size: 0.9rem;
 }
 
 .schedule-area-grid {
-  font-size: 0.9rem;
-  color: var(--ink-soft);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  font-weight: 500;
 }
 
-#schedule-view h2 { font-size: 1.5rem; margin: 0; }
-#schedule-view h3 { margin: 1rem 0 0.25rem; font-size: 1.1rem; }
-#selected-area-name:focus { outline: none; box-shadow: none; }
-#area-search::-webkit-search-cancel-button { display: none; } /* There is a bigger Clear button beside it. */
-
+/* Signature KE Gradient Countdown Hero Card */
 .schedule-countdown {
-  margin: 0 0 1rem;
-  padding: 1rem 1.1rem;
-  border-radius: 16px;
-  background: var(--enamel-dark);
+  background: var(--ke-grad);
+  color: #fff;
+  border-radius: 28px;
+  padding: 1.5rem 1.65rem;
+  margin-bottom: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow: 0 14px 32px rgba(239, 65, 35, 0.22);
+}
+
+.schedule-countdown-active {
+  background: linear-gradient(100deg, #b91c1c 0%, #ef4123 100%);
+}
+
+.schedule-countdown-top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.schedule-status-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.schedule-selected-name {
+  margin: 0;
+  font-size: 1.35rem;
   color: #fff;
 }
 
-.schedule-countdown p { margin: 0; }
-.schedule-countdown-active { background: var(--danger); }
-.schedule-countdown-label { font-weight: 600; }
-
-.schedule-countdown-when,
-.schedule-countdown-time {
-  font-size: 1.6rem;
-  font-weight: 800;
-  line-height: 1.25;
-  font-variant-numeric: tabular-nums;
+.schedule-grid-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 0.18rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
-.schedule-countdown .schedule-countdown-when { margin-bottom: 0.75rem; }
-.schedule-countdown-time { color: var(--bulb); }
-.schedule-countdown-active .schedule-countdown-time { color: #fff; }
+.schedule-countdown-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.88);
+  margin-bottom: 0.25rem;
+}
 
-html[lang="ur"] :is(.schedule-countdown-when, .schedule-countdown-time) { line-height: 1.8; }
+.schedule-countdown-active .schedule-countdown-label {
+  color: #fef08a;
+}
 
-.schedule-main-btn {
-  width: 100%;
-  min-height: 60px;
+html[lang="ur"] .schedule-countdown-label {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.schedule-countdown-time {
+  font-size: clamp(2rem, 4.5vw, 2.7rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: #fff;
+  margin-bottom: 0.35rem;
+}
+
+.schedule-countdown-active .schedule-countdown-time {
+  color: #fff;
+}
+
+html[lang="ur"] .schedule-countdown-time {
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+.schedule-countdown-detail {
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 0.94rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.schedule-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.schedule-section-head h2 {
+  margin: 0;
+}
+
+.schedule-today-date {
+  font-size: 0.82rem;
+  margin: 0;
+}
+
+.schedule-today-list > li {
+  padding: 0.75rem 0.9rem;
   margin-bottom: 0.5rem;
-  font-size: 1.15rem;
+  border: 1px solid #eeeeee;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+}
+
+.schedule-today-list > li:last-child {
+  border-bottom: 1px solid #eeeeee;
+  margin-bottom: 0;
 }
 
 .schedule-cut-row {
@@ -107,8 +233,9 @@ html[lang="ur"] :is(.schedule-countdown-when, .schedule-countdown-time) { line-h
 }
 
 .schedule-cut-time {
-  font-size: 1.15rem;
+  font-size: 0.98rem;
   font-weight: 700;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   direction: ltr;
   unicode-bidi: isolate;
@@ -121,52 +248,66 @@ html[lang="ur"] :is(.schedule-countdown-when, .schedule-countdown-time) { line-h
 }
 
 .schedule-cut-past {
-  opacity: 0.6;
+  opacity: 0.55;
 }
 
 .schedule-badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   border-radius: 999px;
-  padding: 0.15rem 0.65rem;
-  font-size: 0.85rem;
-  font-weight: 700;
+  padding: 0.16rem 0.6rem;
+  font-size: 0.76rem;
+  font-weight: 600;
 }
 
 .schedule-badge-active {
-  background: var(--danger);
-  color: #fff;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
 }
 
 .schedule-badge-upcoming {
-  background: var(--bulb);
-  color: var(--ink);
+  background: var(--amber-bg);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
 }
 
 .schedule-badge-past {
-  background: var(--wall);
-  color: var(--ink-soft);
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
 }
 
 .schedule-week-row {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.2rem;
 }
 
 .schedule-week-day {
-  font-weight: 700;
+  font-weight: 600;
+  font-size: 0.9rem;
 }
 
 .schedule-week-slots {
-  color: var(--ink-soft);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  font-size: 0.86rem;
   direction: ltr;
   unicode-bidi: isolate;
   text-align: start;
 }
 
+.schedule-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
 .schedule-meta-line {
-  font-size: 0.92rem;
+  font-size: 0.84rem;
   margin-bottom: 0.35rem;
 }
 
@@ -175,7 +316,8 @@ html[lang="ur"] :is(.schedule-countdown-when, .schedule-countdown-time) { line-h
 }
 
 .schedule-count {
-  font-size: 0.9rem;
-  color: var(--ink-soft);
-  margin: 0.5rem 0 0;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  margin: 0.45rem 0 0;
+  font-weight: 500;
 }

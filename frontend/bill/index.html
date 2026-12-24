@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>How much will my bill be? | Bijli Buddy</title>
+  <title>Bill Estimator | Bijli Buddy</title>
   <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/shared/app.css">
   <link rel="stylesheet" href="/bill/bill.css">
@@ -12,74 +12,95 @@
 </head>
 <body>
   <main>
-    <h1 data-en="How much will my bill be?" data-ur="میرا بل کتنا آئے گا؟" data-roman="Mera bill kitna aayega?">How much will my bill be?</h1>
+    <div class="page-header">
+      <div>
+        <h1 data-en="Bill Estimator" data-ur="بل کا اندازہ لگائیں" data-roman="Bill ka andaza lagayein">Bill Estimator</h1>
+        <p class="page-subtitle"
+          data-en="K-Electric stepped tariff calculator with live Slab-Jump Shield."
+          data-ur="کے الیکٹرک ٹیرف کیلکولیٹر، لائیو سلیب گارڈ کے ساتھ۔"
+          data-roman="K-Electric tariff calculator, live Slab-Jump Shield ke saath."
+        >K-Electric stepped tariff calculator with live Slab-Jump Shield.</p>
+      </div>
+    </div>
+
     <noscript><p class="error">This page needs JavaScript.</p></noscript>
     <p id="load-error" class="error" role="alert" hidden data-en="The rates did not load. Check your internet and open this page again." data-ur="ریٹ لوڈ نہیں ہوئے۔ انٹرنیٹ دیکھیں اور صفحہ دوبارہ کھولیں۔" data-roman="Rates load nahi hue. Internet dekhein aur page dobara kholein.">The rates did not load. Check your internet and open this page again.</p>
+
     <div id="page" hidden>
       <p id="out-of-date" class="error" hidden data-en="These rates are out of date. Your real bill may be quite different." data-ur="یہ ریٹ پرانے ہو چکے ہیں۔ اصل بل کافی مختلف ہو سکتا ہے۔" data-roman="Yeh rates purane ho chuke hain. Asal bill kaafi mukhtalif ho sakta hai.">These rates are out of date. Your real bill may be quite different.</p>
 
-      <section aria-labelledby="tiles-title">
-        <h2 id="tiles-title" data-en="Tap what you have at home" data-ur="گھر میں جو چیزیں ہیں ان پر ٹیپ کریں" data-roman="Ghar mein jo cheezein hain un par tap karein">Tap what you have at home</h2>
-        <div id="tiles" class="bill-tiles"></div>
-        <div class="bill-buttons">
-          <button id="more-tiles" class="btn btn-secondary" type="button" data-en="Show more things" data-ur="مزید چیزیں دکھائیں" data-roman="Mazeed cheezein dikhayein">Show more things</button>
-          <button id="sample" class="btn btn-secondary" type="button" data-en="Try a sample home" data-ur="نمونے کا گھر دیکھیں" data-roman="Sample ghar dekhein">Try a sample home</button>
+      <div class="bill-layout">
+        <!-- Sticky Gauge & Slab-Jump Shield Column (top on mobile, sticky right on desktop) -->
+        <div class="bill-summary-col">
+          <section id="result" class="card bill-gauge-card" aria-live="polite" aria-atomic="true"></section>
+
+          <section id="slab" class="card bill-slab" hidden>
+            <p id="slab-main"></p>
+            <p id="slab-tip" class="quiet"></p>
+            <a class="btn" href="/savings/" data-en="Open Savings Plan" data-ur="بچت پلان دیکھیں" data-roman="Savings Plan dekhein">Open Savings Plan</a>
+          </section>
+
+          <section id="breakdown" class="card bill-breakdown" hidden></section>
+
+          <details class="card bill-about">
+            <summary data-en="What this estimate leaves out" data-ur="اس اندازے میں کیا شامل نہیں" data-roman="Is andaze mein kya shamil nahi">What this estimate leaves out</summary>
+            <ul id="left-out"></ul>
+            <h2 data-en="Where the rates come from" data-ur="ریٹ کہاں سے لیے گئے" data-roman="Rates kahan se liye gaye">Where the rates come from</h2>
+            <ul id="sources"></ul>
+          </details>
         </div>
-      </section>
 
-      <section id="items-section" aria-labelledby="items-title" hidden>
-        <h2 id="items-title" data-en="In your home" data-ur="آپ کے گھر میں" data-roman="Aap ke ghar mein">In your home</h2>
-        <p id="sample-note" class="notice" hidden><span class="tag-sample" data-en="Sample" data-ur="نمونہ" data-roman="Sample">Sample</span> <span data-en="This is a made-up home. Change anything to match yours." data-ur="یہ ایک فرضی گھر ہے۔ اپنے گھر کے مطابق بدلیں۔" data-roman="Yeh ek farzi ghar hai. Apne ghar ke mutabiq badlein.">This is a made-up home. Change anything to match yours.</span></p>
-        <ul id="items" class="list"></ul>
-        <button id="clear" class="bill-link" type="button" data-en="Remove all and start again" data-ur="سب ہٹا کر دوبارہ شروع کریں" data-roman="Sab hata kar dobara shuru karein">Remove all and start again</button>
-      </section>
+        <!-- Appliance & Connection Controls Column -->
+        <div class="bill-controls-col">
+          <section class="card" aria-labelledby="items-title">
+            <div class="bill-card-head">
+              <div>
+                <h2 id="items-title" data-en="Appliances at home" data-ur="گھر کے آلات" data-roman="Ghar ke appliances">Appliances at home</h2>
+                <p class="quiet bill-card-sub" data-en="Adjust daily hours or count to see your bill update in real time." data-ur="روزانہ گھنٹے یا تعداد بدلیں اور بل کا فوری فرق دیکھیں۔" data-roman="Rozana ghantay ya tadaad badlein aur bill ka fori farq dekhein.">Adjust daily hours or count to see your bill update in real time.</p>
+              </div>
+              <div class="bill-quick-actions">
+                <button id="sample" class="btn btn-secondary" type="button" data-en="Try a sample home" data-ur="نمونے کا گھر دیکھیں" data-roman="Sample ghar dekhein">Try a sample home</button>
+                <button id="clear" class="btn btn-secondary" type="button" hidden data-en="Clear all" data-ur="سب ہٹائیں" data-roman="Sab hatayein">Clear all</button>
+              </div>
+            </div>
 
-      <section id="result" class="bill-result" aria-live="polite" aria-atomic="true"></section>
-      <p id="rate-note" class="notice" hidden></p>
-      <p id="tou-note" class="notice" hidden data-en="Homes with 5 kW or more often have a time-of-use meter, with different rates at peak hours. This app does not cover those meters." data-ur="5 کلو واٹ یا زیادہ والے گھروں میں اکثر ٹائم آف یوز میٹر ہوتا ہے، جس میں پیک اوقات کا ریٹ الگ ہوتا ہے۔ یہ ایپ ان میٹروں کے لیے نہیں ہے۔" data-roman="5 kW ya zyada wale gharon mein aksar time-of-use meter hota hai, jis mein peak hours ka rate alag hota hai. Yeh app un meters ke liye nahi hai.">Homes with 5 kW or more often have a time-of-use meter, with different rates at peak hours. This app does not cover those meters.</p>
-      <section id="slab" class="bill-slab" hidden>
-        <p id="slab-main"></p>
-        <p id="slab-tip"></p>
-        <a class="btn" href="/savings/" data-en="How can I save money?" data-ur="میں پیسے کیسے بچاؤں؟" data-roman="Main paise kaise bachaun?">How can I save money?</a>
-      </section>
+            <p id="sample-note" class="notice" hidden><span class="tag-sample" data-en="Sample" data-ur="نمونہ" data-roman="Sample">Sample</span> <span data-en="This is a made-up home. Change anything to match yours." data-ur="یہ ایک فرضی گھر ہے۔ اپنے گھر کے مطابق بدلیں۔" data-roman="Yeh ek farzi ghar hai. Apne ghar ke mutabiq badlein.">This is a made-up home. Change anything to match yours.</span></p>
 
-      <section id="exact-section" aria-labelledby="using-title" hidden>
-        <h2 id="using-title" data-en="What this estimate uses" data-ur="یہ اندازہ کن باتوں پر ہے" data-roman="Yeh andaza kin baton par hai">What this estimate uses</h2>
-        <ul id="using" class="bill-using"></ul>
-        <details id="exact" class="more">
-          <summary data-en="Make it more exact" data-ur="اندازہ اور درست کریں" data-roman="Andaza aur durust karein">Make it more exact</summary>
-          <label class="field">
-            <span data-en="Load in kW: the power K-Electric approved for your home. Your bill calls it &quot;sanctioned load&quot;." data-ur="لوڈ، کلو واٹ میں: جتنی بجلی کے الیکٹرک نے آپ کے گھر کے لیے منظور کی ہے۔ بل پر اسے &quot;sanctioned load&quot; لکھتے ہیں۔" data-roman="Load, kW mein: jitni bijli K-Electric ne aap ke ghar ke liye manzoor ki hai. Bill par isay &quot;sanctioned load&quot; likhte hain.">Load in kW: the power K-Electric approved for your home. Your bill calls it &quot;sanctioned load&quot;.</span>
-            <input id="kw" type="number" inputmode="decimal" min="0.1" max="50" step="any">
-          </label>
-          <fieldset id="history" class="bill-choices">
-          <legend data-en="Your units in past months (see the history on your bill)" data-ur="پچھلے مہینوں کے یونٹ (بل پر پرانا ریکارڈ دیکھیں)" data-roman="Pichlay mahinon ke units (bill par purana record dekhein)">Your units in past months (see the history on your bill)</legend>
-          <label><input type="radio" name="history" value="unsure"> <span data-en="I am not sure" data-ur="مجھے یقین نہیں" data-roman="Mujhe yaqeen nahi">I am not sure</span></label>
-          <label><input type="radio" name="history" value="none"> <span data-en="More than 200 in any of the last 6 months" data-ur="پچھلے 6 مہینوں میں کبھی 200 سے زیادہ" data-roman="Pichlay 6 mahinon mein kabhi 200 se zyada">More than 200 in any of the last 6 months</span></label>
-          <label><input type="radio" name="history" value="protected"> <span data-en="200 or less in each of the last 6 months" data-ur="پچھلے 6 مہینوں میں ہر ماہ 200 یا کم" data-roman="Pichlay 6 mahinon mein har mah 200 ya kam">200 or less in each of the last 6 months</span></label>
-          <label><input type="radio" name="history" value="lifeline"> <span data-en="100 or less in each of the last 12 months" data-ur="پچھلے 12 مہینوں میں ہر ماہ 100 یا کم" data-roman="Pichlay 12 mahinon mein har mah 100 ya kam">100 or less in each of the last 12 months</span></label>
-        </fieldset>
-          <label class="field" id="phase-field" hidden>
-          <span data-en="Type of connection" data-ur="کنکشن کی قسم" data-roman="Connection ki qisam">Type of connection</span>
-          <select id="phase">
-            <option value="single" data-en="Single phase (most small homes)" data-ur="سنگل فیز (زیادہ تر چھوٹے گھر)" data-roman="Single phase (zyada tar chhotay ghar)">Single phase (most small homes)</option>
-            <option value="three" data-en="Three phase" data-ur="تھری فیز" data-roman="Three phase">Three phase</option>
-          </select>
-        </label>
-        </details>
-      </section>
+            <ul id="items" class="list bill-items"></ul>
 
-      <details id="how" class="more" hidden>
-        <summary data-en="See how we got this" data-ur="دیکھیں یہ حساب کیسے بنا" data-roman="Dekhein yeh hisaab kaise bana">See how we got this</summary>
-        <div id="breakdown"></div>
-      </details>
+            <div class="bill-add">
+              <label class="field">
+                <span data-en="Add an appliance" data-ur="آلہ شامل کریں" data-roman="Appliance shamil karein">Add an appliance</span>
+                <select id="add-choice"></select>
+              </label>
+              <button id="add" class="btn" type="button" data-en="Add" data-ur="شامل کریں" data-roman="Shamil karein">Add</button>
+            </div>
+          </section>
 
-      <details class="more">
-        <summary data-en="What this estimate leaves out" data-ur="اس اندازے میں کیا شامل نہیں" data-roman="Is andaze mein kya shamil nahi">What this estimate leaves out</summary>
-        <ul id="left-out"></ul>
-        <h2 data-en="Where the rates come from" data-ur="ریٹ کہاں سے لیے گئے" data-roman="Rates kahan se liye gaye">Where the rates come from</h2>
-        <ul id="sources"></ul>
-      </details>
+          <section class="card" aria-labelledby="home-title">
+            <h2 id="home-title" data-en="Your meter & history" data-ur="آپ کا میٹر اور ریکارڈ" data-roman="Aap ka meter aur record">Your meter & history</h2>
+            <label class="field">
+              <span data-en="Sanctioned load in kW (printed on your bill)" data-ur="منظور شدہ لوڈ، کلو واٹ میں (بل پر لکھا ہوتا ہے)" data-roman="Sanctioned load, kW mein (bill par likha hota hai)">Sanctioned load in kW (printed on your bill)</span>
+              <input id="kw" type="number" inputmode="decimal" min="0.1" max="50" step="any">
+            </label>
+            <p id="tou-note" class="notice" hidden data-en="Homes with 5 kW or more often have a time-of-use meter, with different rates at peak hours. This app does not cover those meters." data-ur="5 کلو واٹ یا زیادہ والے گھروں میں اکثر ٹائم آف یوز میٹر ہوتا ہے، جس میں پیک اوقات کا ریٹ الگ ہوتا ہے۔ یہ ایپ ان میٹروں کے لیے نہیں ہے۔" data-roman="5 kW ya zyada wale gharon mein aksar time-of-use meter hota hai, jis mein peak hours ka rate alag hota hai. Yeh app un meters ke liye nahi hai.">Homes with 5 kW or more often have a time-of-use meter, with different rates at peak hours. This app does not cover those meters.</p>
+            <fieldset id="history" class="bill-choices">
+              <legend data-en="Your units in past months (see the history on your bill)" data-ur="پچھلے مہینوں کے یونٹ (بل پر پرانا ریکارڈ دیکھیں)" data-roman="Pichlay mahinon ke units (bill par purana record dekhein)">Your units in past months (see the history on your bill)</legend>
+              <label><input type="radio" name="history" value="unsure"> <span data-en="I am not sure" data-ur="مجھے یقین نہیں" data-roman="Mujhe yaqeen nahi">I am not sure</span></label>
+              <label><input type="radio" name="history" value="none"> <span data-en="More than 200 in any of the last 6 months" data-ur="پچھلے 6 مہینوں میں کبھی 200 سے زیادہ" data-roman="Pichlay 6 mahinon mein kabhi 200 se zyada">More than 200 in any of the last 6 months</span></label>
+              <label><input type="radio" name="history" value="protected"> <span data-en="200 or less in each of the last 6 months" data-ur="پچھلے 6 مہینوں میں ہر ماہ 200 یا کم" data-roman="Pichlay 6 mahinon mein har mah 200 ya kam">200 or less in each of the last 6 months</span></label>
+              <label><input type="radio" name="history" value="lifeline"> <span data-en="100 or less in each of the last 12 months" data-ur="پچھلے 12 مہینوں میں ہر ماہ 100 یا کم" data-roman="Pichlay 12 mahinon mein har mah 100 ya kam">100 or less in each of the last 12 months</span></label>
+            </fieldset>
+            <label class="field" id="phase-field" hidden>
+              <span data-en="Type of connection" data-ur="کنکشن کی قسم" data-roman="Connection ki qisam">Type of connection</span>
+              <select id="phase">
+                <option value="single" data-en="Single phase (most small homes)" data-ur="سنگل فیز (زیادہ تر چھوٹے گھر)" data-roman="Single phase (zyada tar chhotay ghar)">Single phase (most small homes)</option>
+                <option value="three" data-en="Three phase" data-ur="تھری فیز" data-roman="Three phase">Three phase</option>
+              </select>
+            </label>
+          </section>
+        </div>
+      </div>
     </div>
   </main>
 </body>
