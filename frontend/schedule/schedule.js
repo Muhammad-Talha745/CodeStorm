@@ -1,4 +1,5 @@
 import { getLang, onLangChange, pick } from '/shared/lang.js';
+import { renderNoMatch } from './no-match.js';
 import {
   buildIcsContent,
   filterAreas,
@@ -14,6 +15,8 @@ const STORAGE_AREA = 'bb.schedule.areaId';
 const STORAGE_ALERT = 'bb.schedule.alertMinutes';
 const KE_URL = 'https://ke.com.pk/load-shed-schedule/';
 const MAX_VISIBLE_RESULTS = 60;
+const URDU_SCRIPT_RE = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
+const IS_ANDROID = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
 
 const DAYS = {
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
@@ -25,12 +28,17 @@ const T = {
   searchPlaceholder: {
     en: 'Type feeder or grid name (e.g. Airport, Korangi, Baldia)',
     roman: 'Feeder ya grid ka naam likhein (jaise Airport, Korangi, Baldia)',
-    ur: 'فیڈر یا گرڈ کا نام لکھیں (مثلاً Airport، Korangi، Baldia)',
+    ur: 'فیڈر یا گرڈ کا نام لکھیں',
   },
-  notOnList: {
-    en: "Not on K-Electric's load-shedding list. Check your feeder with K-Electric.",
-    roman: 'Yeh K-Electric ki load-shedding list mein nahi hai. Apna feeder K-Electric se check karein.',
-    ur: 'یہ کے الیکٹرک کی لوڈ شیڈنگ لسٹ میں شامل نہیں ہے۔ اپنا فیڈر کے الیکٹرک سے چیک کریں۔',
+  typeInEnglish: {
+    en: 'Please type the name in English letters (for example: Korangi, Airport, Baldia).',
+    roman: 'Barah-e-karam naam English huroof mein likhein (maslan: Korangi, Airport, Baldia).',
+    ur: 'براہ کرم نام انگریزی حروف میں لکھیں (مثلاً: Korangi، Airport، Baldia)۔',
+  },
+  loadingAreas: {
+    en: 'Loading feeders…',
+    roman: 'Feeders load ho rahe hain…',
+    ur: 'فیڈرز لوڈ ہو رہے ہیں…',
   },
   showingCount: (shown, total) => ({
     en: shown < total ? `Showing ${shown} of ${total} matching areas. Type more to narrow down.` : `${total} area${total === 1 ? '' : 's'} found.`,
@@ -172,10 +180,20 @@ const els = {
 };
 
 let allAreas = [];
+let areasLoaded = false;
 let currentSchedule = null;
 let countdownTimer = null;
 let browserNotifyTimer = null;
+let selectRequestSeq = 0;
+let selectController = null;
 let lastReminderStatusFn = null;
+
+function cancelBrowserNotify() {
+  if (browserNotifyTimer) {
+    clearTimeout(browserNotifyTimer);
+    browserNotifyTimer = null;
+  }
+}
 
 function setReminderStatus(fn) {
   lastReminderStatusFn = fn;
@@ -237,14 +255,36 @@ function updateAlertOptions() {
 function renderSearchResults() {
   const q = els.search.value;
   els.clearSearch.hidden = !q;
-  const matches = filterAreas(allAreas, q);
 
   els.areaResults.replaceChildren();
   els.emptyResult.hidden = true;
 
+  if (!areasLoaded) {
+    els.searchStatus.textContent = els.loadError.hidden ? pick(T.loadingAreas) : '';
+    return;
+  }
+
+  const matches = filterAreas(allAreas, q);
+
   if (q.trim() && matches.length === 0) {
     els.searchStatus.textContent = '';
-    els.emptyResult.textContent = pick(T.notOnList);
+    if (URDU_SCRIPT_RE.test(q)) {
+      els.emptyResult.replaceChildren();
+      const p = document.createElement('p');
+      appendWithLtrTokens(p, pick(T.typeInEnglish), ['Korangi', 'Airport', 'Baldia']);
+      els.emptyResult.append(p);
+    } else {
+      renderNoMatch(els.emptyResult, {
+        areas: allAreas,
+        query: q,
+        pick,
+        onPick: (name) => {
+          els.search.value = name;
+          renderSearchResults();
+          els.search.focus();
+        },
+      });
+    }
     els.emptyResult.hidden = false;
     return;
   }
@@ -263,11 +303,15 @@ function renderSearchResults() {
 
     const nameEl = document.createElement('span');
     nameEl.className = 'schedule-area-name';
-    nameEl.textContent = getAreaDisplayName(area);
+    if (getLang() === 'ur' && area.nameUr) {
+      nameEl.textContent = area.nameUr;
+    } else {
+      nameEl.append(ltrSpan(area.name));
+    }
 
     const gridEl = document.createElement('span');
     gridEl.className = 'schedule-area-grid';
-    gridEl.textContent = pick(T.gridLabel(area.grid));
+    appendWithLtrTokens(gridEl, pick(T.gridLabel(area.grid)), [area.grid]);
 
     btn.append(nameEl, gridEl);
     li.append(btn);
@@ -457,8 +501,14 @@ function renderSchedule() {
     return;
   }
   els.scheduleView.hidden = false;
-  els.selectedAreaName.textContent = getAreaDisplayName(currentSchedule.area);
-  els.selectedAreaGrid.textContent = pick(T.gridLabel(currentSchedule.area.grid));
+  els.selectedAreaName.replaceChildren();
+  if (getLang() === 'ur' && currentSchedule.area.nameUr) {
+    els.selectedAreaName.textContent = currentSchedule.area.nameUr;
+  } else {
+    els.selectedAreaName.append(ltrSpan(currentSchedule.area.name));
+  }
+  els.selectedAreaGrid.replaceChildren();
+  appendWithLtrTokens(els.selectedAreaGrid, pick(T.gridLabel(currentSchedule.area.grid)), [currentSchedule.area.grid]);
 
   renderMeta();
   renderCountdownAndToday();
@@ -471,18 +521,38 @@ function startCountdownLoop() {
 }
 
 async function selectArea(areaId) {
+  const reqId = ++selectRequestSeq;
+  selectController?.abort();
+  selectController = new AbortController();
+
+  cancelBrowserNotify();
   els.loadError.hidden = true;
   setReminderStatus(null);
+
   try {
-    const res = await fetch(`/api/schedule?area=${encodeURIComponent(areaId)}`);
+    const res = await fetch(`/api/schedule?area=${encodeURIComponent(areaId)}`, {
+      signal: selectController.signal,
+    });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    currentSchedule = await res.json();
+    const data = await res.json();
+    if (reqId !== selectRequestSeq) return;
+
+    currentSchedule = data;
     writeStorage(STORAGE_AREA, areaId);
     renderSearchResults();
     renderSchedule();
     startCountdownLoop();
     els.scheduleView.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  } catch {
+  } catch (err) {
+    if (err?.name === 'AbortError' || reqId !== selectRequestSeq) return;
+    currentSchedule = null;
+    if (countdownTimer) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+    }
+    els.scheduleView.hidden = true;
+    setReminderStatus(null);
+    renderSearchResults();
     els.loadError.textContent = pick(T.loadError);
     els.loadError.hidden = false;
   }
@@ -507,13 +577,19 @@ function handleDownloadIcs() {
 
 async function handleBrowserNotify() {
   if (!currentSchedule) return;
-  if (typeof Notification === 'undefined') {
+  if (IS_ANDROID || typeof Notification === 'undefined') {
     setReminderStatus(() => pick(T.notifyUnsupported));
     return;
   }
-  const perm = Notification.permission === 'granted'
-    ? 'granted'
-    : await Notification.requestPermission();
+  let perm;
+  try {
+    perm = Notification.permission === 'granted'
+      ? 'granted'
+      : await Notification.requestPermission();
+  } catch {
+    setReminderStatus(() => pick(T.notifyUnsupported));
+    return;
+  }
   if (perm !== 'granted') {
     setReminderStatus(() => pick(T.notifyDenied));
     return;
@@ -522,18 +598,28 @@ async function handleBrowserNotify() {
   const { nextCut } = getNextCutInfo(currentSchedule.slots, new Date());
   if (!nextCut) return;
 
-  if (browserNotifyTimer) clearTimeout(browserNotifyTimer);
+  cancelBrowserNotify();
   const delayMs = Math.max(0, nextCut.startUtc - mins * 60 * 1000 - Date.now());
-  const title = currentSchedule.isSample
-    ? `SAMPLE Load-shedding: ${currentSchedule.area.name}`
-    : `Load-shedding: ${currentSchedule.area.name}`;
+  const areaName = currentSchedule.area.name;
+  const areaGrid = currentSchedule.area.grid;
+  const isSample = currentSchedule.isSample;
+  const startFmt = formatTime12h(nextCut.start);
+  const endFmt = formatTime12h(nextCut.end);
+  const title = isSample
+    ? `SAMPLE Load-shedding: ${areaName}`
+    : `Load-shedding: ${areaName}`;
+
   browserNotifyTimer = setTimeout(() => {
-    new Notification(title, {
-      body: `${formatTime12h(nextCut.start)} – ${formatTime12h(nextCut.end)} (${currentSchedule.area.grid})`,
-    });
+    browserNotifyTimer = null;
+    try {
+      new Notification(title, {
+        body: `${startFmt} – ${endFmt} (${areaGrid})`,
+      });
+    } catch {
+      setReminderStatus(() => pick(T.notifyUnsupported));
+    }
   }, delayMs);
 
-  const startFmt = formatTime12h(nextCut.start);
   setReminderStatus(() => pick(T.notifySet(mins, startFmt)));
 }
 
@@ -560,6 +646,10 @@ async function init() {
   els.alertMinutes.addEventListener('change', () => {
     writeStorage(STORAGE_ALERT, els.alertMinutes.value);
   });
+  if (IS_ANDROID || typeof Notification === 'undefined') {
+    els.browserNotify.hidden = true;
+  }
+
   els.downloadIcs.addEventListener('click', handleDownloadIcs);
   els.browserNotify.addEventListener('click', handleBrowserNotify);
 
@@ -571,6 +661,7 @@ async function init() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     allAreas = data.areas ?? [];
+    areasLoaded = true;
     renderSearchResults();
 
     const savedArea = readStorage(STORAGE_AREA);
@@ -580,6 +671,7 @@ async function init() {
   } catch {
     els.loadError.textContent = pick(T.loadError);
     els.loadError.hidden = false;
+    renderSearchResults();
   }
 }
 

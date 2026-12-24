@@ -176,8 +176,8 @@ test('buildIcsContent sets Asia/Karachi timezone, alarm, SAMPLE prefix, overnigh
   assert.match(ics, /DTEND;TZID=Asia\/Karachi:20261225T010000/);
   assert.match(ics, /SUMMARY:SAMPLE Load-shedding: Test Area \(Test Grid\)/);
   assert.match(ics, /TRIGGER:-PT30M/);
-  // 2026-12-24 + 28 days = 2027-01-21 23:59:59 PKT = 2027-01-21 18:59:59Z
-  assert.match(ics, /RRULE:FREQ=WEEKLY;BYDAY=TH;UNTIL=20270121T185959Z/);
+  // 2026-12-24 + 27 days (28 inclusive days = 4 weeks) = 2027-01-20 23:59:59 PKT = 2027-01-20 18:59:59Z
+  assert.match(ics, /RRULE:FREQ=WEEKLY;BYDAY=TH;UNTIL=20270120T185959Z/);
 
   const realWithEnd = { ...sampleSchedule, isSample: false, validTo: '2027-02-28' };
   const icsReal = buildIcsContent(realWithEnd, { alertMinutes: 15, nowDate: now });
@@ -209,4 +209,12 @@ test('real K-Electric dataset has all 651 feeders and verified timings', () => w
   assert.equal(seaMill.area.name, 'SEA MILL');
   assert.equal(seaMill.area.grid, 'WEST WHARF');
   assert.equal(seaMill.slots.length, 4);
+
+  const cheezalabad = await (await req('/api/schedule?area=hub-chowki-cheezalabad-ex-humayun-saghir-ex-mossa-daw')).json();
+  assert.equal(cheezalabad.area.name, 'CHEEZALABAD (Ex-HUMAYUN SAGHIR(Ex-MOSSA DAW');
+  assert.equal(cheezalabad.area.grid, 'HUB CHOWKI');
+
+  const adullah = await (await req('/api/schedule?area=kda-adullah-shah-ghazi-goth-ex-al-azhar-garden')).json();
+  assert.equal(adullah.area.name, 'ADULLAH SHAH GHAZI GOTH (Ex. AL-AZHAR GARDEN');
+  assert.equal(adullah.area.grid, 'KDA');
 }));

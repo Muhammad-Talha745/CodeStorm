@@ -178,8 +178,8 @@ export function buildIcsContent(schedule, { alertMinutes = 15, nowDate = new Dat
     // 23:59:59 Asia/Karachi on validTo
     untilDate = new Date(karachiToUtcMs(endY, endM, endD, 23, 59, 59));
   } else {
-    // 4 weeks (28 days) from startBaseStr
-    const endParts = getKarachiParts(new Date(baseMiddayUtc + 28 * DAY_MS));
+    // 4 weeks (28 inclusive days: startBaseStr through +27 days)
+    const endParts = getKarachiParts(new Date(baseMiddayUtc + 27 * DAY_MS));
     untilDate = new Date(karachiToUtcMs(endParts.year, endParts.month, endParts.day, 23, 59, 59));
   }
   const untilUtcStr = formatIcsUtc(untilDate);
