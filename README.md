@@ -4,9 +4,9 @@ A home energy helper for K-Electric homes in Karachi. CodeStorm Karachi, Task 5:
 
 ## Try it
 
-**Live link:** https://msie-pleasant-jungle-wine.trycloudflare.com
+**Live link:** https://codestorm-delta.vercel.app
 
-The app runs on our own laptop behind a temporary Cloudflare address, so the link works only while that laptop is on. If it does not open, follow "Run it" below.
+If it does not open, follow "Run it" below.
 
 On the Bill page, tap "Try a sample home": it shows 201 units and about Rs 10,537.
 
