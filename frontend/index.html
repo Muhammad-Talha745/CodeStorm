@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bijli Buddy</title>
+  <title>Bijli Buddy — Karachi Home Energy & Load-Shedding</title>
   <meta name="description" content="A home energy helper for Karachi.">
   <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/shared/app.css">
@@ -13,158 +13,145 @@
 </head>
 <body>
   <main>
-    <section class="home-hero">
-      <div class="home-hero-copy">
-        <span class="home-pill"
-          data-en="Karachi · K-Electric Home Helper"
-          data-ur="کراچی · کے الیکٹرک گھریلو معاون"
-          data-roman="Karachi · K-Electric Ghar ka Madadgar"
-        >Karachi · K-Electric Home Helper</span>
+    <div class="page-header">
+      <div>
         <h1
-          data-en="Know your bill before it comes"
-          data-ur="بل آنے سے پہلے جان لیں"
-          data-roman="Bill aane se pehle jaan lein"
-        >Know your bill before it comes</h1>
-        <p class="home-hero-lead"
-          data-en="For K-Electric homes in Karachi. Estimate your bill, avoid costly slab jumps, understand bill lines, and track load-shedding — no account needed."
-          data-ur="کراچی میں کے الیکٹرک کے گھروں کے لیے۔ بل کا اندازہ لگائیں، مہنگے سلیب سے بچیں، بل سمجھیں اور لوڈ شیڈنگ کے اوقات دیکھیں — اکاؤنٹ کی ضرورت نہیں۔"
-          data-roman="Karachi mein K-Electric ke gharon ke liye. Bill ka andaza lagayein, mehnge slab se bachein, bill samjhein aur load-shedding ke auqaat dekhein — account ki zaroorat nahi."
-        >For K-Electric homes in Karachi. Estimate your bill, avoid costly slab jumps, understand bill lines, and track load-shedding — no account needed.</p>
-        <div class="home-hero-actions">
+          data-en="Karachi Energy Overview"
+          data-ur="کراچی بجلی کا جائزہ"
+          data-roman="Karachi Bijli ka Jaiza"
+        >Karachi Energy Overview</h1>
+        <p class="page-subtitle"
+          data-en="Live K-Electric feeder status, monthly bill forecast, and tariff slab protection."
+          data-ur="کے الیکٹرک فیڈر کی لائیو صورتحال، ماہانہ بل کا اندازہ اور سلیب تحفظ۔"
+          data-roman="K-Electric feeder ki live surat-e-haal, mahana bill ka andaza aur slab hifazat."
+        >Live K-Electric feeder status, monthly bill forecast, and tariff slab protection.</p>
+      </div>
+      <div class="home-header-actions">
+        <a class="btn" href="/photo/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+          <span
+            data-en="Scan K-Electric Bill"
+            data-ur="کے الیکٹرک بل سمجھیں"
+            data-roman="K-Electric Bill Samjhein"
+          >Scan K-Electric Bill</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="bento-grid">
+      <!-- Live Power Status Hero Card (Dark #0F172A) -->
+      <section class="bento-span-7 power-hero" data-needs="scheduleEnabled" hidden aria-labelledby="power-status-title">
+        <div class="power-hero-top">
+          <div class="power-status-row">
+            <span id="power-badge" class="power-pill power-pill-on">
+              <span id="power-dot" class="status-dot status-dot-emerald"></span>
+              <span id="power-status-text">Power ON</span>
+            </span>
+            <span id="power-category" class="power-meta-tag">K-Electric Schedule</span>
+          </div>
+
+          <label class="power-picker" for="overview-feeder">
+            <span class="sr-only" data-en="Select Karachi feeder" data-ur="کراچی فیڈر چنیں" data-roman="Karachi feeder chunein">Select Karachi feeder</span>
+            <select id="overview-feeder" class="power-select"></select>
+          </label>
+        </div>
+
+        <div class="power-hero-body">
+          <p id="power-status-title" class="power-feeder-label"></p>
+          <p id="power-countdown-label" class="power-countdown-kicker"></p>
+          <div id="power-countdown" class="power-countdown mono">--:--:--</div>
+          <p id="power-window" class="power-window"></p>
+        </div>
+
+        <div class="power-hero-foot">
+          <span id="power-effective" class="power-effective"></span>
+          <a class="power-link" href="/schedule/"
+            data-en="Search all 651 feeders →"
+            data-ur="تمام 651 فیڈرز تلاش کریں ←"
+            data-roman="Tamam 651 feeders talash karein →"
+          >Search all 651 feeders →</a>
+        </div>
+      </section>
+
+      <!-- Fallback card if schedule is off -->
+      <section class="bento-span-7 card" data-until="scheduleEnabled">
+        <h2 data-en="Load-shedding times" data-ur="لوڈ شیڈنگ کے اوقات" data-roman="Load-shedding ke auqaat">Load-shedding times</h2>
+        <p class="quiet" data-en="Coming soon" data-ur="جلد آ رہا ہے" data-roman="Jald aa raha hai">Coming soon</p>
+      </section>
+
+      <!-- Bill Snapshot Bento Card -->
+      <section class="bento-span-5 card bill-snap" aria-labelledby="snap-title">
+        <div class="snap-head">
+          <h2 id="snap-title"
+            data-en="Monthly Bill Snapshot"
+            data-ur="ماہانہ بل کا خلاصہ"
+            data-roman="Mahana Bill ka Khulasa"
+          >Monthly Bill Snapshot</h2>
+          <span id="snap-badge" class="badge badge-slate"></span>
+        </div>
+        <div class="snap-metrics">
+          <div>
+            <span class="snap-label" data-en="Estimated Total" data-ur="کل اندازہ" data-roman="Kul Andaza">Estimated Total</span>
+            <div id="snap-total" class="snap-value mono">—</div>
+          </div>
+          <div>
+            <span class="snap-label" data-en="Monthly Units" data-ur="ماہانہ یونٹ" data-roman="Mahana Units">Monthly Units</span>
+            <div id="snap-units" class="snap-units mono">—</div>
+          </div>
+        </div>
+        <p id="snap-note" class="snap-note quiet"></p>
+        <div class="snap-actions">
           <a class="btn" href="/bill/"
-            data-en="Estimate your bill"
+            data-en="Open Bill Estimator"
             data-ur="بل کا اندازہ لگائیں"
-            data-roman="Bill ka andaza lagayein"
-          >Estimate your bill</a>
-          <a class="btn home-btn-ghost" href="/schedule/" data-needs="scheduleEnabled" hidden
-            data-en="Check load-shedding"
-            data-ur="لوڈ شیڈنگ دیکھیں"
-            data-roman="Load-shedding dekhein"
-          >Check load-shedding</a>
+            data-roman="Bill Estimator Kholein"
+          >Open Bill Estimator</a>
+          <a class="btn btn-secondary" href="/savings/"
+            data-en="Savings Plan"
+            data-ur="بچت پلان"
+            data-roman="Savings Plan"
+          >Savings Plan</a>
         </div>
-      </div>
+      </section>
 
-      <div class="home-hero-stats" aria-label="Highlights">
-        <div class="home-stat">
-          <strong>Rs 5,935</strong>
-          <span
-            data-en="Cost of 1 extra unit (200 → 201) on a protected 2 kW meter"
-            data-ur="پروٹیکٹڈ 2 کلو واٹ میٹر پر 1 اضافی یونٹ (200 ← 201) کا فرق"
-            data-roman="Protected 2 kW meter par 1 izafi unit (200 → 201) ka farq"
-          >Cost of 1 extra unit (200 → 201) on a protected 2 kW meter</span>
+      <!-- Today's Outage Timeline Card -->
+      <section class="bento-span-5 card timeline-card" data-needs="scheduleEnabled" hidden aria-labelledby="overview-timeline-title">
+        <div class="timeline-head">
+          <h2 id="overview-timeline-title"
+            data-en="Today's Outage Timeline"
+            data-ur="آج کی لوڈ شیڈنگ ٹائم لائن"
+            data-roman="Aaj ki Load-Shedding Timeline"
+          >Today's Outage Timeline</h2>
+          <span id="overview-date" class="quiet mono timeline-date"></span>
         </div>
-        <div class="home-stat">
-          <strong>651</strong>
-          <span
-            data-en="Real K-Electric feeders with countdown & calendar alerts"
-            data-ur="اصل کے الیکٹرک فیڈرز، کاؤنٹ ڈاؤن اور کیلنڈر الرٹ کے ساتھ"
-            data-roman="Asal K-Electric feeders, countdown aur calendar alert ke saath"
-          >Real K-Electric feeders with countdown & calendar alerts</span>
+        <ul id="overview-timeline" class="overview-timeline"></ul>
+      </section>
+
+      <!-- Why One Unit Matters (Slab Jump Comparison) -->
+      <section id="jump-section" class="bento-span-7 card jump-card">
+        <div class="jump-card-head">
+          <div>
+            <h2
+              data-en="Why one unit matters"
+              data-ur="ایک یونٹ کیوں اہم ہے"
+              data-roman="Ek unit kyun ahem hai"
+            >Why one unit matters</h2>
+            <p class="quiet jump-sub"
+              data-en="Crossing 200 units removes protected K-Electric tariff rates for 6 months."
+              data-ur="200 یونٹ سے اوپر جانے پر 6 مہینے کے لیے پروٹیکٹڈ ریٹ ختم ہو جاتا ہے۔"
+              data-roman="200 units se upar jaane par 6 mahine ke liye protected rate khatam ho jata hai."
+            >Crossing 200 units removes protected K-Electric tariff rates for 6 months.</p>
+          </div>
+          <span class="badge badge-danger mono">+Rs 5,935</span>
         </div>
-        <div class="home-stat">
-          <strong>3</strong>
-          <span
-            data-en="Languages: English, Roman Urdu & اردو — works on any phone"
-            data-ur="زبانیں: انگلش، رومن اردو اور اردو — ہر فون پر آسان"
-            data-roman="Zabaanein: English, Roman Urdu aur اردو — har phone par asaan"
-          >Languages: English, Roman Urdu & اردو — works on any phone</span>
-        </div>
-      </div>
-    </section>
-
-    <section id="jump-section" class="card home-jump-card">
-      <div class="home-section-head">
-        <div>
-          <span class="page-eyebrow"
-            data-en="Tariff Cliff Alert"
-            data-ur="سلیب فرق الرٹ"
-            data-roman="Slab Farq Alert"
-          >Tariff Cliff Alert</span>
-          <h2
-            data-en="Why one unit matters"
-            data-ur="ایک یونٹ کیوں اہم ہے"
-            data-roman="Ek unit kyun ahem hai"
-          >Why one unit matters</h2>
-        </div>
-        <a class="btn btn-secondary" href="/savings/"
-          data-en="See savings calculator"
-          data-ur="بچت کیلکولیٹر دیکھیں"
-          data-roman="Bachat calculator dekhein"
-        >See savings calculator</a>
-      </div>
-      <div id="jump" class="home-jump-grid"></div>
-      <p class="quiet home-jump-foot"
-        data-en="Estimates for a 2 kW connection. Time-of-use meters are not covered."
-        data-ur="2 کلو واٹ کنکشن کا اندازہ۔ ٹائم آف یوز میٹر شامل نہیں۔"
-        data-roman="2 kW connection ka andaza. Time-of-use meter shamil nahi."
-      >Estimates for a 2 kW connection. Time-of-use meters are not covered.</p>
-    </section>
-
-    <section class="home-tools" aria-labelledby="tools-heading">
-      <h2 id="tools-heading"
-        data-en="Everything your household needs"
-        data-ur="آپ کے گھر کے لیے تمام سہولیات"
-        data-roman="Aap ke ghar ke liye tamam sahoolatein"
-      >Everything your household needs</h2>
-      <div class="home-tool-grid">
-        <a class="home-tool-card" href="/bill/">
-          <span class="home-tool-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/><line x1="8" y1="18" x2="14" y2="18"/></svg>
-          </span>
-          <h3 data-en="Bill estimator" data-ur="بل کا اندازہ" data-roman="Bill ka andaza">Bill estimator</h3>
-          <p class="quiet"
-            data-en="Add your fans, fridge, and AC to see your line-by-line K-Electric bill before it arrives."
-            data-ur="پنکھے، فریج اور اے سی شامل کر کے بل آنے سے پہلے تفصیلی اندازہ دیکھیں۔"
-            data-roman="Pankhe, fridge aur AC shamil kar ke bill aane se pehle tafseeli andaza dekhein."
-          >Add your fans, fridge, and AC to see your line-by-line K-Electric bill before it arrives.</p>
-          <span class="home-tool-cta" data-en="Estimate your bill →" data-ur="بل کا اندازہ لگائیں ←" data-roman="Bill ka andaza lagayein →">Estimate your bill →</span>
-        </a>
-
-        <a class="home-tool-card" href="/savings/">
-          <span class="home-tool-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          </span>
-          <h3 data-en="Smart savings & slab guard" data-ur="بچت اور سلیب گارڈ" data-roman="Bachat aur slab guard">Smart savings & slab guard</h3>
-          <p class="quiet"
-            data-en="Find the exact minutes to cut to drop a slab, plus ranked ideas in rupees."
-            data-ur="سلیب نیچے لانے کے لیے درست منٹ جانیں اور روپوں میں بچت کے طریقے دیکھیں۔"
-            data-roman="Slab neeche laane ke liye sahi minute jaanein aur rupayon mein bachat ke tareeqe dekhein."
-          >Find the exact minutes to cut to drop a slab, plus ranked ideas in rupees.</p>
-          <span class="home-tool-cta" data-en="See what saves most →" data-ur="سب سے زیادہ بچت دیکھیں ←" data-roman="Sab se zyada bachat dekhein →">See what saves most →</span>
-        </a>
-
-        <a class="home-tool-card" href="/photo/">
-          <span class="home-tool-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          </span>
-          <h3 data-en="Have a bill in your hand?" data-ur="بل ہاتھ میں ہے؟" data-roman="Bill haath mein hai?">Have a bill in your hand?</h3>
-          <p class="quiet"
-            data-en="Type your bill numbers or redact & scan a photo for plain-language explanations."
-            data-ur="بل کے نمبر لکھیں یا ذاتی معلومات چھپا کر تصویر سے ہر لائن کا مطلب سمجھیں۔"
-            data-roman="Bill ke number likhein ya zaati maloomat chhupa kar photo se har line ka matlab samjhein."
-          >Type your bill numbers or redact & scan a photo for plain-language explanations.</p>
-          <span class="home-tool-cta" data-en="Understand your bill →" data-ur="اپنا بل سمجھیں ←" data-roman="Apna bill samjhein →">Understand your bill →</span>
-        </a>
-
-        <div class="home-tool-card">
-          <span class="home-tool-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          </span>
-          <h3 data-en="Load-shedding times" data-ur="لوڈ شیڈنگ کے اوقات" data-roman="Load-shedding ke auqaat">Load-shedding times</h3>
-          <p class="quiet"
-            data-en="Search 651 Karachi feeders by name or grid, see live countdowns, and export calendar alerts."
-            data-ur="کراچی کے 651 فیڈرز تلاش کریں، لائیو کاؤنٹ ڈاؤن دیکھیں اور کیلنڈر الرٹ شامل کریں۔"
-            data-roman="Karachi ke 651 feeders talash karein, live countdown dekhein aur calendar alert add karein."
-          >Search 651 Karachi feeders by name or grid, see live countdowns, and export calendar alerts.</p>
-          <a class="home-tool-cta" href="/schedule/" data-needs="scheduleEnabled" hidden
-            data-en="Find your area →"
-            data-ur="اپنا علاقہ تلاش کریں ←"
-            data-roman="Apna ilaqa talash karein →"
-          >Find your area →</a>
-          <p class="quiet" data-until="scheduleEnabled" data-en="Coming soon" data-ur="جلد آ رہا ہے" data-roman="Jald aa raha hai">Coming soon</p>
-        </div>
-      </div>
-    </section>
+        <div id="jump" class="jump-grid"></div>
+        <p class="quiet jump-foot"
+          data-en="Estimates for a 2 kW connection. Time-of-use meters are not covered."
+          data-ur="2 کلو واٹ کنکشن کا اندازہ۔ ٹائم آف یوز میٹر شامل نہیں۔"
+          data-roman="2 kW connection ka andaza. Time-of-use meter shamil nahi."
+        >Estimates for a 2 kW connection. Time-of-use meters are not covered.</p>
+      </section>
+    </div>
   </main>
 </body>
 </html>

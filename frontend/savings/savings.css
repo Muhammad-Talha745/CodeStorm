@@ -1,103 +1,130 @@
-.save-empty {
-  text-align: start;
-}
-
-.save-summary-bar {
+.save-hero {
+  background: var(--navy);
+  color: #fff;
+  border: 1px solid #1e293b;
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  margin-bottom: 1.15rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0.75rem 1.25rem;
-  background: linear-gradient(135deg, var(--enamel-dark) 0%, var(--enamel) 100%);
-  color: #fff;
-  border-radius: var(--radius-md);
-  padding: 1.15rem 1.35rem;
-  margin-bottom: 1.25rem;
-  box-shadow: var(--shadow-md);
+  gap: 1rem 1.5rem;
+}
+
+.save-hero-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.save-hero-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+}
+
+html[lang="ur"] .save-hero-label {
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .save-now {
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   margin: 0;
-  color: rgba(255, 255, 255, 0.92);
+  color: #e2e8f0;
 }
 
 .save-now strong {
-  font-size: 1.6rem;
-  color: var(--bulb);
-  font-variant-numeric: tabular-nums;
-}
-
-.save-edit-btn {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.5);
+  font-size: 1.45rem;
   color: #fff;
 }
 
-.save-edit-btn:hover {
-  background: rgba(255, 255, 255, 0.22);
-  border-color: #fff;
-  color: #fff;
+.save-hero-sim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.25rem;
+  padding-inline-start: 1.25rem;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.save-sim-total {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--emerald-bright);
+  letter-spacing: -0.02em;
+}
+
+.save-hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
 }
 
 .save-layout {
   display: grid;
-  gap: 1.25rem;
+  grid-template-columns: 1fr;
+  gap: 1rem;
   align-items: start;
 }
 
-@media (min-width: 58rem) {
+@media (min-width: 60rem) {
   .save-layout {
-    grid-template-columns: 1fr 1.15fr;
-    gap: 1.5rem;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 1.25rem;
   }
 }
 
 .save-slab {
-  border-top: 6px solid var(--danger);
-  background: linear-gradient(180deg, #fff9f8 0%, #fff 38%);
+  border-inline-start: 4px solid var(--danger);
 }
 
 .save-main {
-  font-size: 1.15rem;
-  font-weight: 800;
+  font-size: 1.02rem;
+  font-weight: 700;
   color: var(--ink);
 }
 
 .save-simulator {
-  background: var(--wall);
-  border: 1px solid var(--line);
+  background: var(--canvas);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 0.95rem 1rem;
-  margin: 1rem 0;
+  padding: 0.9rem 1rem;
+  margin: 0.9rem 0;
 }
 
 .save-tip {
-  font-weight: 800;
-  color: var(--enamel-dark);
+  font-weight: 600;
+  color: var(--emerald);
   margin: 0;
+  font-size: 0.92rem;
 }
 
-/* Tariff meter gauge */
+/* Tariff Scale Bar */
 .save-scale {
   position: relative;
   display: flex;
   justify-content: space-between;
-  padding-top: 2.5rem;
-  margin-bottom: 0.9rem;
-  font-weight: 800;
-  font-size: 0.92rem;
+  padding-top: 2.15rem;
+  margin-bottom: 0.85rem;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
 }
 
 .save-scale-bar {
   position: absolute;
   inset-inline: 0;
-  top: 0.85rem;
-  height: 1.25rem;
-  background: var(--wall-deep);
-  border: 1px solid var(--line);
-  border-inline-end: 6px solid var(--danger);
+  top: 0.75rem;
+  height: 0.95rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-inline-end: 4px solid var(--danger);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -105,10 +132,10 @@
 .save-scale-fill {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--enamel) 0%, var(--enamel-mid) 100%);
-  border-inline-end: 5px solid var(--bulb);
+  background: var(--navy);
+  border-inline-end: 4px solid var(--amber-bright);
   box-sizing: content-box;
-  max-width: calc(100% - 5px);
+  max-width: calc(100% - 4px);
 }
 
 .save-ideas {
@@ -123,46 +150,63 @@
 .save-ideas li {
   counter-increment: rank;
   display: grid;
-  grid-template-columns: 2.4rem 1fr;
+  grid-template-columns: 2rem 1fr;
   gap: 0.75rem;
   align-items: start;
-  background: var(--wall);
-  border: 1px solid var(--line);
+  background: var(--canvas);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 0.95rem 1rem;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.save-ideas li.save-idea-active {
+  border-color: var(--emerald-border);
+  background: var(--emerald-bg);
 }
 
 .save-ideas li::before {
   content: counter(rank);
-  width: 2.2rem;
-  height: 2.2rem;
-  border-radius: 999px;
-  background: var(--enamel);
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 8px;
+  background: var(--navy);
   color: #fff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.95rem;
-  font-weight: 800;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.save-idea-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
 }
 
 .save-ideas h3 {
-  font-size: 1.04rem;
-  margin: 0 0 0.2rem;
+  font-size: 0.96rem;
+  margin: 0;
 }
 
 .save-ideas p {
-  margin: 0.15rem 0 0;
-  font-size: 0.94rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.86rem;
 }
 
-.save-amount {
-  font-size: 1.22rem;
-  font-weight: 800;
-  color: var(--enamel-dark);
-  font-variant-numeric: tabular-nums;
+.save-idea-foot {
+  margin-top: 0.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .save-footnote {
-  font-size: 0.88rem;
+  font-size: 0.82rem;
 }

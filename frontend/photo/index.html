@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Understand your bill | Bijli Buddy</title>
+  <title>AI Bill Explainer | Bijli Buddy</title>
   <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/shared/app.css">
   <link rel="stylesheet" href="/photo/photo.css">
@@ -12,43 +12,52 @@
 </head>
 <body>
   <main class="photo-main">
-    <div class="page-intro">
-      <span class="page-eyebrow"
-        data-en="Bill Line Explainer · Privacy-First"
-        data-ur="بل لائن وضاحت · رازداری محفوظ"
-        data-roman="Bill Line Wazahat · Privacy Mehfooz"
-      >Bill Line Explainer · Privacy-First</span>
-      <h1 data-en="Understand your bill" data-ur="اپنا بل سمجھیں" data-roman="Apna bill samjhein">Understand your bill</h1>
+    <div class="page-header">
+      <div>
+        <h1 data-en="AI Bill Explainer" data-ur="اپنا بل سمجھیں" data-roman="Apna Bill Samjhein">AI Bill Explainer</h1>
+        <p class="page-subtitle"
+          data-en="Break down K-Electric charges vs. taxes & fuel adjustments in plain English, Roman Urdu, or Urdu."
+          data-ur="کے الیکٹرک بل کے اصل بجلی چارجز اور ٹیکسز کی آسان اردو یا انگلش میں وضاحت دیکھیں۔"
+          data-roman="K-Electric bill ke asal bijli charges aur taxes ki asaan English ya Roman Urdu mein wazahat dekhein."
+        >Break down K-Electric charges vs. taxes & fuel adjustments in plain English, Roman Urdu, or Urdu.</p>
+      </div>
     </div>
 
     <noscript><p class="error">This page needs JavaScript.</p></noscript>
     <p id="test-mode" class="notice" data-needs="photoFake" hidden data-en="Test mode: no photo goes to Google. The answer is always our made-up sample bill." data-ur="ٹیسٹ موڈ: کوئی تصویر گوگل کو نہیں جاتی۔ جواب ہمیشہ ہمارا فرضی نمونہ بل ہوتا ہے۔" data-roman="Test mode: koi photo Google ko nahi jati. Jawab hamesha hamara farzi sample bill hota hai.">Test mode: no photo goes to Google. The answer is always our made-up sample bill.</p>
-    <p id="sample-note" class="notice" hidden><span class="tag-sample" data-en="Sample" data-ur="نمونہ" data-roman="Sample">Sample</span> <span data-en="This is a made-up bill, not yours." data-ur="یہ ایک فرضی بل ہے، آپ کا نہیں۔" data-roman="Yeh ek farzi bill hai, aap ka nahi.">This is a made-up bill, not yours.</span></p>
+    <p id="sample-note" class="notice" hidden><span class="tag-sample" data-en="Sample" data-ur="نمونہ" data-roman="Sample">Sample</span> <span data-en="This is a made-up 201-unit K-Electric bill for testing, not a real customer." data-ur="یہ جانچ کے لیے 201 یونٹ کا فرضی کے الیکٹرک بل ہے، اصل صارف کا نہیں۔" data-roman="Yeh test ke liye 201 units ka farzi K-Electric bill hai, asal customer ka nahi.">This is a made-up 201-unit K-Electric bill for testing, not a real customer.</span></p>
     <p id="message" class="error" role="alert" hidden></p>
 
     <section id="step-start" class="card" data-step>
-      <p data-en="See what each line of your K-Electric bill means." data-ur="دیکھیں کہ کے الیکٹرک کے بل کی ہر لائن کا کیا مطلب ہے۔" data-roman="Dekhein ke K-Electric ke bill ki har line ka kya matlab hai.">See what each line of your K-Electric bill means.</p>
-      <button id="type" class="btn" type="button" data-en="Type the numbers" data-ur="نمبر خود لکھیں" data-roman="Number khud likhein">Type the numbers</button>
-      <p class="quiet photo-gap" data-until="photoEnabled" data-en="Reading a photo is switched off right now. Typing the numbers works the same way." data-ur="تصویر پڑھنا ابھی بند ہے۔ نمبر خود لکھنے سے بھی یہی کام ہو جاتا ہے۔" data-roman="Photo parhna abhi band hai. Number khud likhne se bhi yehi kaam ho jata hai.">Reading a photo is switched off right now. Typing the numbers works the same way.</p>
+      <h2 data-en="Start analyzing your bill" data-ur="بل کا تجزیہ شروع کریں" data-roman="Bill ka tajziya shuru karein">Start analyzing your bill</h2>
+      <p class="quiet" data-en="Enter numbers directly from your bill, try our 1-click sample bill, or scan a redacted photo." data-ur="بل کے نمبر خود لکھیں، ایک کلک پر نمونہ بل آزمائیں، یا تصویر اسکین کریں۔" data-roman="Bill ke number khud likhein, 1-click sample bill try karein, ya photo scan karein.">Enter numbers directly from your bill, try our 1-click sample bill, or scan a redacted photo.</p>
+
+      <div class="photo-buttons">
+        <button id="type" class="btn" type="button" data-en="Type bill numbers" data-ur="نمبر خود لکھیں" data-roman="Number khud likhein">Type bill numbers</button>
+        <button id="try-sample-numbers" class="btn btn-secondary" type="button" data-en="Try sample K-Electric bill" data-ur="نمونہ کے الیکٹرک بل دیکھیں" data-roman="Sample K-Electric bill dekhein">Try sample K-Electric bill</button>
+      </div>
+
+      <p class="quiet photo-gap" data-until="photoEnabled" data-en="Photo scanning requires a server Gemini API key and is currently off. Typing numbers or trying the sample bill works offline with full explanations." data-ur="تصویر اسکین کرنے کے لیے سرور کی API کلید درکار ہے جو فی الحال بند ہے۔ نمبر خود لکھنا یا نمونہ بل دیکھنا مکمل کام کرتا ہے۔" data-roman="Photo scanning abhi server par band hai. Number khud likhna ya sample bill dekhna poora kaam karta hai.">Photo scanning requires a server Gemini API key and is currently off. Typing numbers or trying the sample bill works offline with full explanations.</p>
+
       <div class="photo-upload-box" data-needs="photoEnabled" hidden>
-        <h2 class="photo-gap" data-en="Or use a photo" data-ur="یا تصویر استعمال کریں" data-roman="Ya photo istemal karein">Or use a photo</h2>
+        <h2 class="photo-gap" data-en="Or scan a bill photo with Gemini" data-ur="یا جیمنائی سے بل کی تصویر اسکین کریں" data-roman="Ya Gemini se bill ki photo scan karein">Or scan a bill photo with Gemini</h2>
         <div class="notice">
           <p><strong data-en="Cover your name, address and account number before you upload." data-ur="اپ لوڈ کرنے سے پہلے اپنا نام، پتہ اور اکاؤنٹ نمبر چھپا دیں۔" data-roman="Upload karne se pehle apna naam, pata aur account number chhupa dein.">Cover your name, address and account number before you upload.</strong></p>
-          <p data-en="Also cover the meter number and any barcode or QR code. You can do it with paper, or on the next screen." data-ur="میٹر نمبر اور بارکوڈ یا QR کوڈ بھی چھپائیں۔ کاغذ رکھ کر چھپائیں، یا اگلی اسکرین پر۔" data-roman="Meter number aur barcode ya QR code bhi chhupayein. Kaghaz rakh kar chhupayein, ya agli screen par.">Also cover the meter number and any barcode or QR code. You can do it with paper, or on the next screen.</p>
-          <p data-en="The photo goes to Google, which may use it to improve its products. We do not save it." data-ur="تصویر گوگل کو جاتی ہے، جو اسے اپنی سروس بہتر بنانے کے لیے استعمال کر سکتا ہے۔ ہم اسے محفوظ نہیں کرتے۔" data-roman="Photo Google ko jati hai, jo ise apni service behtar banane ke liye istemal kar sakta hai. Hum ise save nahi karte.">The photo goes to Google, which may use it to improve its products. We do not save it.</p>
+          <p data-en="Also cover the meter number and any barcode or QR code. You can redact them on the next screen." data-ur="میٹر نمبر اور بارکوڈ یا QR کوڈ بھی چھپائیں۔ آپ اگلی اسکرین پر انہیں چھپا سکتے ہیں۔" data-roman="Meter number aur barcode ya QR code bhi chhupayein. Aap agli screen par inhein chhupa sakte hain.">Also cover the meter number and any barcode or QR code. You can redact them on the next screen.</p>
+          <p data-en="The redacted photo goes to Google Gemini and is never saved on our server." data-ur="تصویر گوگل جیمنائی کو جاتی ہے اور ہمارے سرور پر محفوظ نہیں ہوتی۔" data-roman="Photo Google Gemini ko jati hai aur hamare server par save nahi hoti.">The redacted photo goes to Google Gemini and is never saved on our server.</p>
         </div>
-        <div class="photo-buttons">
-          <label class="btn btn-secondary photo-file"><span data-en="Choose a photo" data-ur="تصویر چنیں" data-roman="Photo chunein">Choose a photo</span><input id="file" type="file" accept="image/*"></label>
-          <button id="sample" class="btn btn-secondary" type="button" data-en="Try the sample bill" data-ur="نمونے کا بل دیکھیں" data-roman="Sample bill dekhein">Try the sample bill</button>
+        <div class="photo-dropzone">
+          <label class="btn photo-file"><span data-en="Choose a bill photo" data-ur="بل کی تصویر چنیں" data-roman="Bill ki photo chunein">Choose a bill photo</span><input id="file" type="file" accept="image/*"></label>
+          <button id="sample" class="btn btn-secondary" type="button" data-en="Try photo redaction with sample bill" data-ur="نمونہ بل پر تصویر چھپانا آزمائیں" data-roman="Sample bill par photo cover try karein">Try photo redaction with sample bill</button>
         </div>
       </div>
     </section>
 
     <section id="step-cover" class="card" data-step hidden>
       <h2 tabindex="-1" data-en="Cover private details" data-ur="ذاتی معلومات چھپائیں" data-roman="Zaati maloomat chhupayein">Cover private details</h2>
-      <p data-en="Drag your finger over your name, address, account number, meter number and any barcode or QR code." data-ur="اپنے نام، پتے، اکاؤنٹ نمبر، میٹر نمبر اور بارکوڈ یا QR کوڈ پر انگلی پھیریں۔" data-roman="Apne naam, pate, account number, meter number aur barcode ya QR code par ungli pherein.">Drag your finger over your name, address, account number, meter number and any barcode or QR code.</p>
+      <p class="quiet" data-en="Drag over your name, address, account number, meter number, and any barcode or QR code." data-ur="اپنے نام، پتے، اکاؤنٹ نمبر، میٹر نمبر اور بارکوڈ یا QR کوڈ پر انگلی پھیریں۔" data-roman="Apne naam, pate, account number, meter number aur barcode ya QR code par ungli pherein.">Drag over your name, address, account number, meter number, and any barcode or QR code.</p>
       <fieldset class="photo-tools">
-        <legend data-en="What dragging does" data-ur="انگلی پھیرنے سے کیا ہو" data-roman="Ungli pherne se kya ho">What dragging does</legend>
+        <legend data-en="Drag tool" data-ur="ٹول چنیں" data-roman="Tool chunein">Drag tool</legend>
         <label><input type="radio" name="tool" value="cover" checked> <span data-en="Cover" data-ur="چھپائیں" data-roman="Chhupayein">Cover</span></label>
         <label><input type="radio" name="tool" value="crop"> <span data-en="Keep only this part" data-ur="صرف یہ حصہ رکھیں" data-roman="Sirf yeh hissa rakhein">Keep only this part</span></label>
       </fieldset>
@@ -85,17 +94,35 @@
       <details id="photo-again" hidden><summary data-en="Show the photo" data-ur="تصویر دکھائیں" data-roman="Photo dikhayein">Show the photo</summary><img id="preview-again" class="photo-preview" alt=""></details>
       <form id="form" novalidate>
         <div id="fields" class="photo-fields-grid"></div>
-        <button class="btn" type="submit" data-en="These numbers are right" data-ur="یہ نمبر درست ہیں" data-roman="Yeh number theek hain">These numbers are right</button>
+        <button class="btn" type="submit" data-en="Analyze & explain bill" data-ur="بل کی وضاحت دیکھیں" data-roman="Bill ki wazahat dekhein">Analyze & explain bill</button>
       </form>
       <button class="photo-link" type="button" data-restart data-en="Start again" data-ur="دوبارہ شروع کریں" data-roman="Dobara shuru karein">Start again</button>
     </section>
 
     <section id="step-result" class="card" data-step hidden>
-      <h2 tabindex="-1" data-en="What your bill says" data-ur="آپ کا بل کیا کہتا ہے" data-roman="Aap ka bill kya kehta hai">What your bill says</h2>
+      <div class="photo-result-head">
+        <h2 tabindex="-1" data-en="Bill Analysis" data-ur="بل کا تجزیہ" data-roman="Bill ka Tajziya">Bill Analysis</h2>
+        <div class="photo-lang-tabs" role="group" aria-label="Explanation language">
+          <button type="button" data-lang-tab="en">English</button>
+          <button type="button" data-lang-tab="roman">Roman Urdu</button>
+          <button type="button" data-lang-tab="ur">اردو</button>
+        </div>
+      </div>
+
+      <!-- Horizontal Stacked Split Bar (Electricity vs Taxes & Adjustments) -->
+      <div id="split-card" class="photo-split-card" hidden></div>
+
       <p id="slab-note" class="notice" hidden></p>
       <p id="sum-note" class="notice" hidden></p>
+
+      <div id="explain-skeleton" class="photo-skeleton" hidden aria-hidden="true">
+        <div class="skel-bar"></div>
+        <div class="skel-bar"></div>
+        <div class="skel-bar"></div>
+      </div>
+
       <ul id="lines" class="list photo-lines" aria-live="polite"></ul>
-      <p id="source-note" class="quiet"></p>
+      <p id="source-note" class="quiet photo-source"></p>
       <div class="photo-buttons">
         <button id="edit" class="btn btn-secondary" type="button" data-en="Change the numbers" data-ur="نمبر بدلیں" data-roman="Number badlein">Change the numbers</button>
         <button id="use-load" class="btn" type="button" hidden></button>

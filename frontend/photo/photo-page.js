@@ -2,7 +2,8 @@ import { rupees } from '/shared/bill.js';
 import { compareTotal, justOverSlab } from '/shared/bill-check.js';
 import { FIELDS, isUsable } from '/shared/bill-numbers.js';
 import { isValid as isValidForHome, loadHome, saveHome } from '/shared/home.js';
-import { getLang, onLangChange, pick } from '/shared/lang.js';
+import { getLang, onLangChange, pick, setLang } from '/shared/lang.js';
+import { showToast } from '/shared/layout.js';
 import { bdi, el, fill } from '/shared/slab-text.js';
 import { drawMarks, finishedPhoto, loadPhoto, toBox } from './cover.js';
 
@@ -60,12 +61,18 @@ const T = {
     ur: 'لائنوں کا جمع {sum} ہے، لیکن کل رقم {total} ہے۔ نمبر چیک کریں۔ اگر درست ہیں تو بل میں اور چارج بھی ہیں۔',
     roman: 'Lines ka jama {sum} hai, lekin kul raqam {total} hai. Number check karein. Agar theek hain to bill mein aur charges bhi hain.',
   },
-  byGemini: { en: 'Explanations written by Gemini, an AI, and may have mistakes. The numbers are the ones you checked.', ur: 'وضاحت Gemini نامی AI نے لکھی ہے اور اس میں غلطی ہو سکتی ہے۔ نمبر وہی ہیں جو آپ نے چیک کیے۔', roman: 'Wazahat Gemini naami AI ne likhi hai aur is mein ghalti ho sakti hai. Number wohi hain jo aap ne check kiye.' },
-  byUs: { en: 'Explanations written by Bijli Buddy. The numbers are the ones you checked.', ur: 'وضاحت بجلی بڈی نے لکھی ہے۔ نمبر وہی ہیں جو آپ نے چیک کیے۔', roman: 'Wazahat Bijli Buddy ne likhi hai. Number wohi hain jo aap ne check kiye.' },
-  useLoad: { en: 'Use {kw} kW in my bill estimate', ur: 'میرے بل کے اندازے میں {kw} کلو واٹ لگائیں', roman: 'Mere bill ke andaze mein {kw} kW lagayein' },
-  usedLoad: { en: 'Saved. Your bill estimate now uses {kw} kW.', ur: 'محفوظ ہو گیا۔ بل کا اندازہ اب {kw} کلو واٹ پر ہے۔', roman: 'Save ho gaya. Bill ka andaza ab {kw} kW par hai.' },
+  byGemini: { en: 'Explanations written by Gemini AI (may contain mistakes). Numbers shown are the ones you verified.', ur: 'وضاحت Gemini AI نے لکھی ہے اور اس میں غلطی ہو سکتی ہے۔ نمبر وہی ہیں جو آپ نے چیک کیے۔', roman: 'Wazahat Gemini AI ne likhi hai aur is mein ghalti ho sakti hai. Number wohi hain jo aap ne check kiye.' },
+  byUs: { en: 'Explanations written by Bijli Buddy. Numbers shown are the ones you verified.', ur: 'وضاحت بجلی بڈی نے لکھی ہے۔ نمبر وہی ہیں جو آپ نے چیک کیے۔', roman: 'Wazahat Bijli Buddy ne likhi hai. Number wohi hain jo aap ne check kiye.' },
+  useLoad: { en: 'Use {kw} kW in Bill Estimator', ur: 'بل اندازے میں {kw} کلو واٹ لگائیں', roman: 'Bill Estimator mein {kw} kW lagayein' },
+  usedLoad: { en: 'Saved {kw} kW to your Bill Estimator.', ur: '{kw} کلو واٹ بل اندازے میں محفوظ ہو گیا۔', roman: '{kw} kW Bill Estimator mein save ho gaya.' },
+  openBill: { en: 'Open Bill Estimator →', ur: 'بل کا اندازہ کھولیں ←', roman: 'Bill Estimator kholein →' },
   photo: { en: 'Your bill photo', ur: 'آپ کے بل کی تصویر', roman: 'Aap ke bill ki photo' },
+  splitTitle: { en: 'Actual Electricity vs. Taxes, Fuel & Surcharges', ur: 'اصل بجلی بمقابلہ ٹیکسز، فیول اور سرچارجز', roman: 'Asal Bijli vs. Taxes, Fuel aur Surcharges' },
+  splitElec: { en: 'Electricity', ur: 'اصل بجلی', roman: 'Asal Bijli' },
+  splitTax: { en: 'Taxes & Adjustments', ur: 'ٹیکسز اور ایڈجسٹمنٹ', roman: 'Taxes aur Adjustments' },
+  billAnalyzed: { en: 'Bill analysis ready', ur: 'بل کا تجزیہ تیار ہے', roman: 'Bill ka tajziya tayyar hai' },
 };
+
 const NAMES = Object.keys(FIELDS);
 const NOT_MONEY = ['units', 'sanctionedLoadKw', 'billMonth'];
 
@@ -77,22 +84,22 @@ const getJson = async (url) => {
 };
 
 let step = 'start';
-let message = null; // One of T.errors
-let photo = null; // The loaded photo, on this phone only
-let marks = []; // { tool: 'cover' | 'crop', box }
-let finished = null; // The JPEG shown to the user, and the only one that can be sent
+let message = null;
+let photo = null;
+let marks = [];
+let finished = null;
 let previewUrl = null;
-let isSample = false; // The made-up bill
+let isSample = false;
 let wasRead = false;
-let entries = {}; // What is typed in each box
-let mistakes = []; // Boxes to mark in red
-let numbers = null; // The numbers the user has confirmed
-let explained = null; // { lines, source }
+let entries = {};
+let mistakes = [];
+let numbers = null;
+let explained = null;
 let loadSaved = false;
-let tariff = null; // Both load after the page and only add extras to the result
+let tariff = null;
 let appliances = null;
-let sending = null; // Stops the photo being sent twice, and stops a send the user has left
-let turn = 0; // Goes up when the user moves on, so a late answer is ignored
+let sending = null;
+let turn = 0;
 
 function show(next, error = null) {
   turn += 1;
@@ -108,7 +115,15 @@ function show(next, error = null) {
   window.scrollTo(0, 0);
 }
 
+function updateLangTabs() {
+  const cur = getLang();
+  for (const btn of document.querySelectorAll('[data-lang-tab]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.langTab === cur));
+  }
+}
+
 function renderTexts() {
+  updateLangTabs();
   $('sample-note').hidden = !isSample || step === 'start';
   $('message').hidden = message === null;
   $('message').textContent = message ? pick(message) : '';
@@ -126,9 +141,9 @@ function restart() {
   mistakes = [];
   numbers = null;
   explained = null;
-  // Leave nothing of this bill on a shared phone.
   $('canvas').width = $('canvas').height = 0;
-  for (const id of ['fields', 'lines', 'slab-note', 'sum-note', 'used-load', 'use-load']) $(id).replaceChildren();
+  for (const id of ['fields', 'lines', 'slab-note', 'sum-note', 'used-load', 'use-load', 'split-card']) $(id).replaceChildren();
+  $('split-card').hidden = true;
   wasRead = false;
   isSample = false;
   $('file').value = '';
@@ -181,7 +196,6 @@ $('canvas').addEventListener('pointerup', (event) => {
   if (!dragFrom || !event.isPrimary) return;
   const mark = markTo(event);
   dragFrom = null;
-  // A tap by mistake is not a mark.
   const least = Math.max(photo.width, photo.height) / 100;
   if (mark.box.w >= least && mark.box.h >= least) marks.push(mark);
   draw();
@@ -230,12 +244,12 @@ async function send() {
     error = T.errors.failed;
   }
   if (mine !== turn) return;
-  if (!$('test-mode').hidden) isSample = true; // The fake reader always answers with the made-up bill.
+  if (!$('test-mode').hidden) isSample = true;
   toNumbers(read, error);
 }
 
 function toNumbers(read, error) {
-  if (!read) isSample = false; // They will type their own numbers.
+  if (!read) isSample = false;
   wasRead = read !== null;
   entries = Object.fromEntries(NAMES.map((name) => [name, read?.[name] ?? '']));
   mistakes = [];
@@ -244,7 +258,6 @@ function toNumbers(read, error) {
 
 // ---- Correcting
 
-/** The value in a box: null if empty, undefined if it cannot be used. */
 function valueOf(name) {
   const text = String(entries[name]).trim();
   if (text === '') return null;
@@ -259,9 +272,8 @@ function renderForm() {
     const { month, min, max } = FIELDS[name];
     const input = el('input', { name, value: entries[name], type: month ? 'month' : 'number', step: 'any', placeholder: month ? '2026-12' : '' });
     input.dir = 'ltr';
-    if (!month) input.inputMode = min < 0 ? 'text' : 'decimal'; // Phone number pads have no minus sign.
+    if (!month) input.inputMode = min < 0 ? 'text' : 'decimal';
     input.addEventListener('input', () => {
-      // The browser hides text it cannot read as a number, so keep it as a mistake, not as an empty box.
       entries[name] = input.validity.badInput ? '?' : input.value;
       if (mistakes.includes(name) && valueOf(name) !== undefined) {
         mistakes = mistakes.filter((other) => other !== name);
@@ -301,11 +313,12 @@ function confirmNumbers(event) {
 
 // ---- Result
 
-async function explain() {
+async function explain(silent = false) {
   const mine = ++turn;
   explained = null;
   message = null;
   let problem = T.errors.explain;
+  $('explain-skeleton').hidden = false;
   renderTexts();
   try {
     const res = await fetch('/api/bill-explain', {
@@ -317,10 +330,12 @@ async function explain() {
     const body = await res.json();
     if (mine !== turn) return;
     explained = body;
+    if (!silent) showToast(pick(T.billAnalyzed));
   } catch {
     if (mine !== turn) return;
     message = problem;
   }
+  $('explain-skeleton').hidden = true;
   renderTexts();
 }
 
@@ -335,7 +350,42 @@ function amountText(name) {
   return value < 0 ? `- ${rupees(-value, 2)}` : rupees(value, 2);
 }
 
+function renderSplitBar() {
+  const card = $('split-card');
+  const elec = Math.max(0, Number(numbers?.energy) || 0);
+  const extras = ['fixed', 'fuel', 'quarterly', 'surcharge', 'duty', 'gst']
+    .reduce((sum, key) => sum + Math.max(0, Number(numbers?.[key]) || 0), 0);
+  const total = elec + extras;
+  if (total <= 0 || elec <= 0) {
+    card.hidden = true;
+    return;
+  }
+  const elecPct = Math.round((elec / total) * 100);
+  const taxPct = 100 - elecPct;
+
+  const elecBar = el('div', { className: 'photo-split-elec' });
+  elecBar.style.width = `${elecPct}%`;
+  const taxBar = el('div', { className: 'photo-split-tax' });
+  taxBar.style.width = `${taxPct}%`;
+
+  const elecDot = el('span', { className: 'photo-legend-dot' });
+  elecDot.style.background = 'var(--navy)';
+  const taxDot = el('span', { className: 'photo-legend-dot' });
+  taxDot.style.background = 'var(--amber-bright)';
+
+  card.hidden = false;
+  card.replaceChildren(
+    el('div', { className: 'photo-split-title', textContent: pick(T.splitTitle) }),
+    el('div', { className: 'photo-split-bar' }, elecBar, taxBar),
+    el('div', { className: 'photo-split-legend' },
+      el('span', { className: 'photo-legend-item' }, elecDot, `${pick(T.splitElec)}: `, bdi(`${elecPct}% (${rupees(elec)})`)),
+      el('span', { className: 'photo-legend-item' }, taxDot, `${pick(T.splitTax)}: `, bdi(`${taxPct}% (${rupees(extras)})`)))
+  );
+}
+
 function renderResult() {
+  renderSplitBar();
+
   $('lines').replaceChildren(...NAMES.filter((name) => numbers[name] !== null).map((name) =>
     el('li', {},
       el('div', { className: 'photo-line' }, el('span', { textContent: pick(T.fields[name]) }), name === 'billMonth' ? el('span', { textContent: amountText(name) }) : bdi(amountText(name))),
@@ -351,13 +401,31 @@ function renderResult() {
   if (over) $('slab-note').replaceChildren(...fill(T.over, over));
 
   const kw = numbers.sanctionedLoadKw;
-  $('use-load').hidden = !appliances || kw === null || !isValidForHome('kw', kw) || loadSaved || isSample; // Never save made-up numbers.
+  $('use-load').hidden = !appliances || kw === null || !isValidForHome('kw', kw) || loadSaved || isSample;
   $('use-load').replaceChildren(el('span', {}, ...fill(T.useLoad, { kw })));
-  $('used-load').replaceChildren(...(loadSaved ? fill(T.usedLoad, { kw }) : []));
+  if (loadSaved) {
+    $('used-load').replaceChildren(...fill(T.usedLoad, { kw }), ' ', el('a', { href: '/bill/', textContent: pick(T.openBill) }));
+  } else {
+    $('used-load').replaceChildren();
+  }
 }
 
 $('type').addEventListener('click', () => toNumbers(null, null));
 $('type-instead').addEventListener('click', () => toNumbers(null, null));
+$('try-sample-numbers').addEventListener('click', async () => {
+  try {
+    const sample = await getJson('/photo/sample.json');
+    isSample = true;
+    wasRead = false;
+    numbers = sample.numbers;
+    entries = Object.fromEntries(NAMES.map((name) => [name, sample.numbers[name] ?? '']));
+    loadSaved = false;
+    show('result');
+    explain();
+  } catch {
+    show('start', T.errors.explain);
+  }
+});
 $('file').addEventListener('change', () => { if ($('file').files[0]) open($('file').files[0]); });
 $('sample').addEventListener('click', () => open('/photo/sample-bill.svg', true));
 $('undo').addEventListener('click', () => { marks.pop(); draw(); });
@@ -373,12 +441,16 @@ $('use-load').addEventListener('click', () => {
   saveHome(home);
   loadSaved = true;
   renderResult();
+  showToast(pick(T.usedLoad).replace('{kw}', numbers.sanctionedLoadKw));
 });
+for (const btn of document.querySelectorAll('[data-lang-tab]')) {
+  btn.addEventListener('click', () => setLang(btn.dataset.langTab));
+}
 for (const button of document.querySelectorAll('[data-restart]')) button.addEventListener('click', restart);
 onLangChange(() => {
   if ($('reading').textContent) $('reading').textContent = pick(T.reading);
   renderTexts();
-  if (step === 'result') explain();
+  if (step === 'result') explain(true);
 });
 
 [tariff, appliances] = await Promise.all([

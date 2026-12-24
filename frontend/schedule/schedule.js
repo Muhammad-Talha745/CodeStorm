@@ -1,4 +1,5 @@
 import { getLang, onLangChange, pick } from '/shared/lang.js';
+import { showToast } from '/shared/layout.js';
 import { renderNoMatch } from './no-match.js';
 import {
   buildIcsContent,
@@ -12,6 +13,7 @@ import {
 } from './schedule-logic.js';
 
 const STORAGE_AREA = 'bb.schedule.areaId';
+const STORAGE_LABEL = 'bb.schedule.areaLabel';
 const STORAGE_ALERT = 'bb.schedule.alertMinutes';
 const KE_URL = 'https://ke.com.pk/load-shed-schedule/';
 const MAX_VISIBLE_RESULTS = 60;
@@ -42,8 +44,8 @@ const T = {
   },
   showingCount: (shown, total) => ({
     en: shown < total ? `Showing ${shown} of ${total} matching areas. Type more to narrow down.` : `${total} area${total === 1 ? '' : 's'} found.`,
-    roman: shown < total ? `${total} mein se ${shown} areas dikh rahe hain. Mazeed likhein.` : `${total} area${total === 1 ? '' : 's'} mile.`,
-    ur: shown < total ? `${total} میں سے ${shown} علاقے دکھائے جا رہے ہیں۔ مزید لکھیں۔` : `${total} علاقے ملے۔`,
+    roman: shown < total ? `${total} mein se ${shown} areas dikh rahe hain. Mazeed likhein.` : `${total} area ${total === 1 ? 'mila' : 'mile'}.`,
+    ur: shown < total ? `${total} میں سے ${shown} علاقے دکھائے جا رہے ہیں۔ مزید لکھیں۔` : total === 1 ? '1 علاقہ ملا۔' : `${total} علاقے ملے۔`,
   }),
   gridLabel: (grid) => ({
     en: `Grid: ${grid}`,
@@ -545,6 +547,8 @@ async function selectArea(areaId) {
 
     currentSchedule = data;
     writeStorage(STORAGE_AREA, areaId);
+    writeStorage(STORAGE_LABEL, data.area.name);
+    window.dispatchEvent(new CustomEvent('bb:area-changed', { detail: { name: data.area.name } }));
     renderSearchResults();
     renderSchedule();
     startCountdownLoop();
@@ -579,6 +583,7 @@ function handleDownloadIcs() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   const validTo = currentSchedule.validTo;
   setReminderStatus(() => pick(T.icsDownloaded(validTo)));
+  showToast(pick(T.icsDownloaded(validTo)));
 }
 
 async function handleBrowserNotify() {
@@ -630,6 +635,7 @@ async function handleBrowserNotify() {
   }, delayMs);
 
   setReminderStatus(() => pick(T.notifySet(mins, startFmt)));
+  showToast(pick(T.notifySet(mins, startFmt)));
 }
 
 function renderAll() {

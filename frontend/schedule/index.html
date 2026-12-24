@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Load-shedding Schedule — Bijli Buddy</title>
+  <title>Load-shedding Schedule | Bijli Buddy</title>
   <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/shared/app.css">
   <link rel="stylesheet" href="/schedule/schedule.css">
@@ -12,23 +12,20 @@
 </head>
 <body>
   <main>
-    <div class="page-intro">
-      <span class="page-eyebrow"
-        data-en="651 K-Electric Feeders · Live Karachi Time"
-        data-ur="651 کے الیکٹرک فیڈرز · کراچی کا وقت"
-        data-roman="651 K-Electric Feeders · Karachi ka Waqt"
-      >651 K-Electric Feeders · Live Karachi Time</span>
-      <h1
-        data-en="Load-shedding schedule"
-        data-roman="Load-shedding ka schedule"
-        data-ur="لوڈ شیڈنگ کا شیڈول"
-      >Load-shedding schedule</h1>
-      <p
-        class="quiet"
-        data-en="Search by your feeder name or grid station to see today's power cuts, a live countdown, and calendar alerts."
-        data-roman="Apne feeder ya grid station ka naam likhein taake aaj bijli band hone ka waqt, countdown aur calendar alert dekh sakein."
-        data-ur="آج کی لوڈ شیڈنگ کے اوقات، کاؤنٹ ڈاؤن اور کیلنڈر الرٹ دیکھنے کے لیے اپنے فیڈر یا گرڈ اسٹیشن کا نام تلاش کریں۔"
-      >Search by your feeder name or grid station to see today's power cuts, a live countdown, and calendar alerts.</p>
+    <div class="page-header">
+      <div>
+        <h1
+          data-en="Load-Shedding Schedule"
+          data-roman="Load-Shedding ka Schedule"
+          data-ur="لوڈ شیڈنگ کا شیڈول"
+        >Load-Shedding Schedule</h1>
+        <p
+          class="page-subtitle"
+          data-en="Search 651 K-Electric feeders by name or grid station for live countdowns and calendar alerts."
+          data-roman="651 K-Electric feeders naam ya grid station se talash karein — live countdown aur calendar alerts ke saath."
+          data-ur="کراچی کے 651 کے الیکٹرک فیڈرز تلاش کریں — لائیو کاؤنٹ ڈاؤن اور کیلنڈر الرٹ کے ساتھ۔"
+        >Search 651 K-Electric feeders by name or grid station for live countdowns and calendar alerts.</p>
+      </div>
     </div>
 
     <div class="schedule-layout">
@@ -60,8 +57,8 @@
               class="btn btn-secondary schedule-clear-btn"
               hidden
               data-en="Clear"
-              data-roman="Saaf karein"
-              data-ur="صاف کریں"
+              data-roman="Saaf"
+              data-ur="صاف"
             >Clear</button>
           </div>
         </label>
@@ -80,37 +77,41 @@
       </section>
 
       <section id="schedule-view" class="schedule-detail-panel" hidden>
-        <div class="card schedule-header-card">
-          <div class="schedule-header-meta">
-            <div>
+        <div id="expired-banner" class="error" hidden role="alert"></div>
+
+        <!-- Dark Slate Navy Live Countdown Hero -->
+        <section id="countdown-card" class="schedule-countdown">
+          <div class="schedule-countdown-top">
+            <div class="schedule-status-badges">
               <span id="sample-tag" class="tag-sample" hidden
                 data-en="SAMPLE"
                 data-roman="SAMPLE"
                 data-ur="نمونہ"
               >SAMPLE</span>
+              <span id="selected-area-grid" class="schedule-grid-pill"></span>
             </div>
-            <h2 id="selected-area-name"></h2>
-            <span id="selected-area-grid" class="schedule-grid-pill"></span>
+            <h2 id="selected-area-name" class="schedule-selected-name"></h2>
           </div>
-        </div>
 
-        <div id="expired-banner" class="error" hidden role="alert"></div>
-        <div id="meta-banner" class="notice"></div>
-
-        <section id="countdown-card" class="card schedule-countdown">
-          <div id="countdown-label" class="schedule-countdown-label"></div>
-          <div id="countdown-time" class="schedule-countdown-time"></div>
-          <p id="countdown-detail" class="schedule-countdown-detail"></p>
+          <div class="schedule-countdown-body">
+            <div id="countdown-label" class="schedule-countdown-label"></div>
+            <div id="countdown-time" class="schedule-countdown-time mono"></div>
+            <p id="countdown-detail" class="schedule-countdown-detail"></p>
+          </div>
         </section>
 
+        <div id="meta-banner" class="notice"></div>
+
         <section class="card" aria-labelledby="today-heading">
-          <h2
-            id="today-heading"
-            data-en="Today's cuts (Karachi time)"
-            data-roman="Aaj ki load-shedding (Karachi waqt)"
-            data-ur="آج کی لوڈ شیڈنگ (کراچی کا وقت)"
-          >Today's cuts (Karachi time)</h2>
-          <p id="today-date" class="quiet"></p>
+          <div class="schedule-section-head">
+            <h2
+              id="today-heading"
+              data-en="Today's cuts (Karachi time)"
+              data-roman="Aaj ki load-shedding (Karachi waqt)"
+              data-ur="آج کی لوڈ شیڈنگ (کراچی کا وقت)"
+            >Today's cuts (Karachi time)</h2>
+            <p id="today-date" class="quiet mono schedule-today-date"></p>
+          </div>
           <ul id="today-list" class="list schedule-today-list"></ul>
           <p id="today-empty" class="quiet" hidden></p>
         </section>
@@ -118,16 +119,16 @@
         <section class="card" aria-labelledby="reminder-heading">
           <h2
             id="reminder-heading"
-            data-en="Get a reminder before the cut"
-            data-roman="Bijli jane se pehle yaad-dihani"
-            data-ur="بجلی جانے سے پہلے یاد دہانی حاصل کریں"
-          >Get a reminder before the cut</h2>
+            data-en="Calendar & outage alerts"
+            data-roman="Calendar aur outage alerts"
+            data-ur="کیلنڈر اور لوڈ شیڈنگ الرٹس"
+          >Calendar & outage alerts</h2>
           <p
             class="quiet"
-            data-en="Add the schedule to your phone calendar so alerts work even when this page is closed."
-            data-roman="Schedule apne phone ke calendar mein add karein taake yeh page band hone par bhi alert mile."
-            data-ur="شیڈول کو اپنے فون کے کیلنڈر میں شامل کریں تاکہ یہ صفحہ بند ہونے پر بھی الرٹ ملے۔"
-          >Add the schedule to your phone calendar so alerts work even when this page is closed.</p>
+            data-en="Add this schedule to your phone calendar so alerts work reliably even when the browser is closed."
+            data-roman="Schedule apne phone ke calendar mein add karein taake browser band hone par bhi alert mile."
+            data-ur="شیڈول کو اپنے فون کے کیلنڈر میں شامل کریں تاکہ براؤزر بند ہونے پر بھی الرٹ ملے۔"
+          >Add this schedule to your phone calendar so alerts work reliably even when the browser is closed.</p>
 
           <label class="field" for="alert-minutes">
             <span

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Estimate your bill | Bijli Buddy</title>
+  <title>Bill Estimator | Bijli Buddy</title>
   <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/shared/app.css">
   <link rel="stylesheet" href="/bill/bill.css">
@@ -11,14 +11,16 @@
   <script type="module" src="/bill/bill-page.js"></script>
 </head>
 <body>
-  <main class="bill-main">
-    <div class="page-intro">
-      <span class="page-eyebrow"
-        data-en="K-Electric Tariff Calculator"
-        data-ur="کے الیکٹرک ٹیرف کیلکولیٹر"
-        data-roman="K-Electric Tariff Calculator"
-      >K-Electric Tariff Calculator</span>
-      <h1 data-en="Estimate your bill" data-ur="بل کا اندازہ لگائیں" data-roman="Bill ka andaza lagayein">Estimate your bill</h1>
+  <main>
+    <div class="page-header">
+      <div>
+        <h1 data-en="Bill Estimator" data-ur="بل کا اندازہ لگائیں" data-roman="Bill ka andaza lagayein">Bill Estimator</h1>
+        <p class="page-subtitle"
+          data-en="K-Electric stepped tariff calculator with live Slab-Jump Shield."
+          data-ur="کے الیکٹرک ٹیرف کیلکولیٹر، لائیو سلیب گارڈ کے ساتھ۔"
+          data-roman="K-Electric tariff calculator, live Slab-Jump Shield ke saath."
+        >K-Electric stepped tariff calculator with live Slab-Jump Shield.</p>
+      </div>
     </div>
 
     <noscript><p class="error">This page needs JavaScript.</p></noscript>
@@ -28,9 +30,55 @@
       <p id="out-of-date" class="error" hidden data-en="These rates are out of date. Your real bill may be quite different." data-ur="یہ ریٹ پرانے ہو چکے ہیں۔ اصل بل کافی مختلف ہو سکتا ہے۔" data-roman="Yeh rates purane ho chuke hain. Asal bill kaafi mukhtalif ho sakta hai.">These rates are out of date. Your real bill may be quite different.</p>
 
       <div class="bill-layout">
-        <div class="bill-left">
+        <!-- Sticky Gauge & Slab-Jump Shield Column (top on mobile, sticky right on desktop) -->
+        <div class="bill-summary-col">
+          <section id="result" class="card bill-gauge-card" aria-live="polite" aria-atomic="true"></section>
+
+          <section id="slab" class="card bill-slab" hidden>
+            <p id="slab-main"></p>
+            <p id="slab-tip" class="quiet"></p>
+            <a class="btn" href="/savings/" data-en="Open Savings Plan" data-ur="بچت پلان دیکھیں" data-roman="Savings Plan dekhein">Open Savings Plan</a>
+          </section>
+
+          <section id="breakdown" class="card bill-breakdown" hidden></section>
+
+          <details class="card bill-about">
+            <summary data-en="What this estimate leaves out" data-ur="اس اندازے میں کیا شامل نہیں" data-roman="Is andaze mein kya shamil nahi">What this estimate leaves out</summary>
+            <ul id="left-out"></ul>
+            <h2 data-en="Where the rates come from" data-ur="ریٹ کہاں سے لیے گئے" data-roman="Rates kahan se liye gaye">Where the rates come from</h2>
+            <ul id="sources"></ul>
+          </details>
+        </div>
+
+        <!-- Appliance & Connection Controls Column -->
+        <div class="bill-controls-col">
+          <section class="card" aria-labelledby="items-title">
+            <div class="bill-card-head">
+              <div>
+                <h2 id="items-title" data-en="Appliances at home" data-ur="گھر کے آلات" data-roman="Ghar ke appliances">Appliances at home</h2>
+                <p class="quiet bill-card-sub" data-en="Adjust daily hours or count to see your bill update in real time." data-ur="روزانہ گھنٹے یا تعداد بدلیں اور بل کا فوری فرق دیکھیں۔" data-roman="Rozana ghantay ya tadaad badlein aur bill ka fori farq dekhein.">Adjust daily hours or count to see your bill update in real time.</p>
+              </div>
+              <div class="bill-quick-actions">
+                <button id="sample" class="btn btn-secondary" type="button" data-en="Try a sample home" data-ur="نمونے کا گھر دیکھیں" data-roman="Sample ghar dekhein">Try a sample home</button>
+                <button id="clear" class="btn btn-secondary" type="button" hidden data-en="Clear all" data-ur="سب ہٹائیں" data-roman="Sab hatayein">Clear all</button>
+              </div>
+            </div>
+
+            <p id="sample-note" class="notice" hidden><span class="tag-sample" data-en="Sample" data-ur="نمونہ" data-roman="Sample">Sample</span> <span data-en="This is a made-up home. Change anything to match yours." data-ur="یہ ایک فرضی گھر ہے۔ اپنے گھر کے مطابق بدلیں۔" data-roman="Yeh ek farzi ghar hai. Apne ghar ke mutabiq badlein.">This is a made-up home. Change anything to match yours.</span></p>
+
+            <ul id="items" class="list bill-items"></ul>
+
+            <div class="bill-add">
+              <label class="field">
+                <span data-en="Add an appliance" data-ur="آلہ شامل کریں" data-roman="Appliance shamil karein">Add an appliance</span>
+                <select id="add-choice"></select>
+              </label>
+              <button id="add" class="btn" type="button" data-en="Add" data-ur="شامل کریں" data-roman="Shamil karein">Add</button>
+            </div>
+          </section>
+
           <section class="card" aria-labelledby="home-title">
-            <h2 id="home-title" data-en="Your connection" data-ur="آپ کا کنکشن" data-roman="Aap ka connection">Your connection</h2>
+            <h2 id="home-title" data-en="Your meter & history" data-ur="آپ کا میٹر اور ریکارڈ" data-roman="Aap ka meter aur record">Your meter & history</h2>
             <label class="field">
               <span data-en="Sanctioned load in kW (printed on your bill)" data-ur="منظور شدہ لوڈ، کلو واٹ میں (بل پر لکھا ہوتا ہے)" data-roman="Sanctioned load, kW mein (bill par likha hota hai)">Sanctioned load in kW (printed on your bill)</span>
               <input id="kw" type="number" inputmode="decimal" min="0.1" max="50" step="any">
@@ -51,41 +99,6 @@
               </select>
             </label>
           </section>
-
-          <section class="card" aria-labelledby="items-title">
-            <h2 id="items-title" data-en="Appliances at home" data-ur="گھر کے آلات" data-roman="Ghar ke appliances">Appliances at home</h2>
-            <p class="quiet" data-en="Watts are typical values. Change them if your appliance has a label." data-ur="واٹ عام اندازے ہیں۔ آلے پر لیبل ہو تو بدل دیں۔" data-roman="Watts aam andaze hain. Appliance par label ho to badal dein.">Watts are typical values. Change them if your appliance has a label.</p>
-            <p id="sample-note" class="notice" hidden><span class="tag-sample" data-en="Sample" data-ur="نمونہ" data-roman="Sample">Sample</span> <span data-en="This is a made-up home. Change anything to match yours." data-ur="یہ ایک فرضی گھر ہے۔ اپنے گھر کے مطابق بدلیں۔" data-roman="Yeh ek farzi ghar hai. Apne ghar ke mutabiq badlein.">This is a made-up home. Change anything to match yours.</span></p>
-            <ul id="items" class="list bill-items"></ul>
-            <div class="bill-add">
-              <label class="field">
-                <span data-en="Choose an appliance" data-ur="آلہ منتخب کریں" data-roman="Appliance chunein">Choose an appliance</span>
-                <select id="add-choice"></select>
-              </label>
-              <button id="add" class="btn" type="button" data-en="Add" data-ur="شامل کریں" data-roman="Shamil karein">Add</button>
-            </div>
-            <div class="bill-quick-actions">
-              <button id="sample" class="btn btn-secondary" type="button" data-en="Try a sample home" data-ur="نمونے کا گھر دیکھیں" data-roman="Sample ghar dekhein">Try a sample home</button>
-              <button id="clear" class="btn btn-secondary" type="button" hidden data-en="Remove all and start again" data-ur="سب ہٹا کر دوبارہ شروع کریں" data-roman="Sab hata kar dobara shuru karein">Remove all and start again</button>
-            </div>
-          </section>
-        </div>
-
-        <div class="bill-right">
-          <section id="result" class="bill-result" aria-live="polite" aria-atomic="true"></section>
-          <section id="breakdown" class="card bill-breakdown" hidden></section>
-          <section id="slab" class="card bill-slab" hidden>
-            <p id="slab-main"></p>
-            <p id="slab-tip"></p>
-            <a class="btn" href="/savings/" data-en="See what saves the most" data-ur="دیکھیں سب سے زیادہ بچت کہاں ہے" data-roman="Dekhein sab se zyada bachat kahan hai">See what saves the most</a>
-          </section>
-
-          <details class="card bill-about">
-            <summary data-en="What this estimate leaves out" data-ur="اس اندازے میں کیا شامل نہیں" data-roman="Is andaze mein kya shamil nahi">What this estimate leaves out</summary>
-            <ul id="left-out"></ul>
-            <h2 data-en="Where the rates come from" data-ur="ریٹ کہاں سے لیے گئے" data-roman="Rates kahan se liye gaye">Where the rates come from</h2>
-            <ul id="sources"></ul>
-          </details>
         </div>
       </div>
     </div>

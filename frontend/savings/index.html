@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Save on your bill | Bijli Buddy</title>
+  <title>Savings Plan | Bijli Buddy</title>
   <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/shared/app.css">
   <link rel="stylesheet" href="/savings/savings.css">
@@ -12,13 +12,16 @@
 </head>
 <body>
   <main>
-    <div class="page-intro">
-      <span class="page-eyebrow"
-        data-en="Slab Guard & Savings"
-        data-ur="سلیب گارڈ اور بچت"
-        data-roman="Slab Guard aur Bachat"
-      >Slab Guard & Savings</span>
-      <h1 data-en="Save on your bill" data-ur="بل میں بچت کریں" data-roman="Bill mein bachat karein">Save on your bill</h1>
+    <div class="page-header">
+      <div>
+        <h1 data-en="Savings Plan" data-ur="بچت پلان" data-roman="Bachat Plan">Savings Plan</h1>
+        <p class="page-subtitle"
+          data-en="Toggle fixes below to simulate your projected bill and drop into a cheaper K-Electric slab."
+          data-ur="نیچے دیے گئے طریقے آن کر کے اپنے متوقع بل میں بچت کا لائیو اثر دیکھیں۔"
+          data-roman="Neechay diye gaye tareeqe ON kar ke apne naye bill mein bachat ka live asar dekhein."
+        >Toggle fixes below to simulate your projected bill and drop into a cheaper K-Electric slab.</p>
+      </div>
+      <a class="btn btn-secondary" href="/bill/" data-en="Edit appliances" data-ur="آلات بدلیں" data-roman="Appliances badlein">Edit appliances</a>
     </div>
 
     <noscript><p class="error">This page needs JavaScript.</p></noscript>
@@ -31,13 +34,30 @@
 
     <div id="page" hidden>
       <p id="out-of-date" class="error" hidden data-en="These rates are out of date. Your real bill may be quite different." data-ur="یہ ریٹ پرانے ہو چکے ہیں۔ اصل بل کافی مختلف ہو سکتا ہے۔" data-roman="Yeh rates purane ho chuke hain. Asal bill kaafi mukhtalif ho sakta hai.">These rates are out of date. Your real bill may be quite different.</p>
-      <p id="sample-note" class="notice" hidden><span class="tag-sample" data-en="Sample" data-ur="نمونہ" data-roman="Sample">Sample</span> <span data-en="These numbers are for a made-up home." data-ur="یہ نمبر ایک فرضی گھر کے ہیں۔" data-roman="Yeh numbers ek farzi ghar ke hain.">These numbers are for a made-up home.</span></p>
+      <p id="sample-note" class="notice" hidden><span class="tag-sample" data-en="Sample" data-ur="نمونہ" data-roman="Sample">Sample</span> <span data-en="These figures are for a made-up home." data-ur="یہ حساب ایک فرضی گھر کا ہے۔" data-roman="Yeh hisaab ek farzi ghar ka hai.">These figures are for a made-up home.</span></p>
       <p id="unsure-note" class="notice" hidden data-en="You were not sure about your past units, so these sums use the higher, unprotected rates." data-ur="آپ کو پچھلے یونٹ کا یقین نہیں تھا، اس لیے یہ حساب زیادہ والے، ان پروٹیکٹڈ ریٹ پر ہے۔" data-roman="Aap ko pichlay units ka yaqeen nahi tha, is liye yeh hisaab zyada walay, unprotected rate par hai.">You were not sure about your past units, so these sums use the higher, unprotected rates.</p>
 
-      <div class="save-summary-bar">
-        <p id="now" class="save-now"></p>
-        <a class="btn btn-secondary save-edit-btn" href="/bill/" data-en="Change my home" data-ur="میرا گھر بدلیں" data-roman="Mera ghar badlein">Change my home</a>
-      </div>
+      <!-- Live Projection Bar (Dark #0F172A) -->
+      <section class="save-hero" aria-live="polite">
+        <div class="save-hero-metric">
+          <span class="save-hero-label" data-en="Current Bill" data-ur="موجودہ اندازہ" data-roman="Maujooda Bill">Current Bill</span>
+          <p id="now" class="save-now mono"></p>
+        </div>
+        <div id="sim-box" class="save-hero-sim" hidden>
+          <div class="save-hero-metric">
+            <span class="save-hero-label" data-en="Projected Bill" data-ur="نیا متوقع بل" data-roman="Naya Projected Bill">Projected Bill</span>
+            <div id="sim-total" class="save-sim-total mono"></div>
+          </div>
+          <div class="save-hero-badges">
+            <span id="sim-saved" class="badge badge-emerald mono"></span>
+            <span id="sim-protected" class="badge badge-emerald" hidden
+              data-en="Back in Protected Slab (≤200)"
+              data-ur="پروٹیکٹڈ سلیب میں واپسی (≤200)"
+              data-roman="Protected Slab mein wapsi (≤200)"
+            >Back in Protected Slab (≤200)</span>
+          </div>
+        </div>
+      </section>
 
       <div class="save-layout">
         <section class="card save-slab" aria-labelledby="slab-title">
@@ -57,10 +77,10 @@
         </section>
 
         <section class="card" aria-labelledby="ideas-title">
-          <h2 id="ideas-title" data-en="What saves the most" data-ur="سب سے زیادہ بچت" data-roman="Sab se zyada bachat">What saves the most</h2>
+          <h2 id="ideas-title" data-en="Highest-impact changes" data-ur="سب سے زیادہ بچت کے طریقے" data-roman="Sab se zyada bachat ke tareeqe">Highest-impact changes</h2>
           <p id="no-ideas" hidden data-en="We found no change that lowers this estimate." data-ur="ہمیں ایسی کوئی تبدیلی نہیں ملی جس سے یہ اندازہ کم ہو۔" data-roman="Humein aisi koi tabdeeli nahi mili jis se yeh andaza kam ho.">We found no change that lowers this estimate.</p>
           <ol id="ideas" class="save-ideas"></ol>
-          <p id="ideas-note" class="quiet save-footnote" data-en="All savings are estimates. Each one is worked out on its own, so do not add them together. The price of buying a new appliance is not included. Time-of-use meters are not covered." data-ur="تمام بچتیں اندازہ ہیں۔ ہر ایک کا حساب الگ ہے، انہیں آپس میں جمع نہ کریں۔ نیا آلہ خریدنے کی قیمت شامل نہیں۔ ٹائم آف یوز میٹر شامل نہیں۔" data-roman="Tamam bachatein andaza hain. Har ek ka hisaab alag hai, inhein aapas mein jama na karein. Naya appliance kharidne ki qeemat shamil nahi. Time-of-use meter shamil nahi.">All savings are estimates. Each one is worked out on its own, so do not add them together. The price of buying a new appliance is not included. Time-of-use meters are not covered.</p>
+          <p id="ideas-note" class="quiet save-footnote" data-en="Each single card is calculated on its own; toggle 'Simulate fix' to recalculate the combined bill accurately. Buying costs and time-of-use meters are not included." data-ur="ہر کارڈ کا حساب الگ ہے۔ ایک سے زیادہ طریقوں کا اصل مشترکہ اثر دیکھنے کے لیے 'لاگو کر کے دیکھیں' آن کریں۔ نئے آلے کی قیمت اور ٹائم آف یوز میٹر شامل نہیں۔" data-roman="Har card ka hisaab alag hai; milaa kar asal asar dekhne ke liye 'Simulate fix' ON karein. Naye appliance ki qeemat aur time-of-use meter shamil nahi.">Each single card is calculated on its own; toggle 'Simulate fix' to recalculate the combined bill accurately. Buying costs and time-of-use meters are not included.</p>
         </section>
       </div>
     </div>
