@@ -107,36 +107,17 @@ renderNoMatch(els.emptyResult, {
 
 **Reminders:** a web page cannot remind reliably once it is closed. Offer an "Add to calendar" file (`.ics`) with an alarm, and page notifications only as an extra. Made-up times must carry `tag-sample`, and the calendar event title must start with "SAMPLE". Calendar events use the `Asia/Karachi` time zone, repeat weekly, and stop at `validTo`. If `validTo` is `null`, they repeat for 4 weeks only.
 
-## Going online: Render (proposed 2026-12-25, approved by the human the same day, Free plan)
-**Service:** one Node web service, `bijli-buddy`, Free plan, Singapore, from branch `my-work` of the public GitHub repo. Render gives the https address. No `render.yaml`, database service or disk.
+## Going online: Cloudflare (chosen by the human on 2026-12-25; not planned yet)
+The way to run the app there still needs a plan and the human's approval. Known so far:
+- **Data:** nothing on the server has to survive a restart. SQLite holds only the K-Electric schedule, rebuilt from `backend/schedule/data.json` at start. Personal settings stay on each phone, and do not move from localhost to a new address.
+- **Key:** only the human enters `GEMINI_API_KEY` at the host. Never in chat, Git or a tool call.
+- **Visitor addresses:** set `BEHIND_PROXY=1` there, and check that real visitor addresses arrive.
 
-| Setting | Value |
-|---|---|
-| Build / start | `npm ci --omit=dev` / `npm start` |
-| Health check | `/api/health` |
-| `NODE_VERSION` | `24.21.0`, the version our tests run on. Without it our `engines` range would allow Node 26 |
-| `GEMINI_API_KEY` | The human types it in Render's dashboard. Never in chat, Git or a tool call |
-| `PORT`, `RENDER` | Set by Render; the app already reads both |
-| Auto-deploy | Off, so a push cannot restart the app during judging. Claude starts each deploy after both reviewers approve and the human agrees |
-
-**Data:** Render wipes local files on every restart. That is safe here: SQLite holds only the K-Electric schedule, rebuilt from `backend/schedule/data.json` at start. Personal settings stay on each phone.
-
-**Free plan limits:** sleeps after 15 minutes without requests to the server, then takes about a minute to wake. The calculators run on the phone, so using them does not keep it awake. The 750 hours and 5 GB a month are shared by the whole workspace. Just before the demo: check remaining usage, then open `/api/health` until it returns JSON. The smallest paid plan (USD 7 a month) does not sleep. Settings saved on localhost do not move to the new address.
-
-**One code change first: a shared Gemini limit.** Today 30 photos a minute can cause 60 Gemini calls (each may retry on the backup model), and `/api/bill-explain` has no limit for everyone together, though a visitor can fake addresses.
+## Shared Gemini limit (done, both approved)
 - One counter for photos and explanations together, counting every real call to Google, backup calls included. It does not depend on the visitor's address. The per-visitor limits stay.
 - Start at 10 calls a minute (`GEMINI_CALLS_PER_MINUTE` changes it without new code). Before the key goes live, the human reads the project's real limits in Google AI Studio, and we set the number below them.
 - When it is used up: explanations use our ready-made text (200, `builtin`); photos return 429 `TOO_MANY` and offer typing the numbers; a backup call that is not allowed is not made.
 - Tested only with local stand-ins, never by using up the real key. The counter resets on restart and is not a daily limit; Google's own quota is the daily limit.
-
-**Steps**
-1. Claude makes that change and commits; Auditor and Tester approve that commit, limits included; then push to `my-work`.
-2. Claude creates the service at the approved commit, without the Gemini key, and runs the **check list**: deploy live, logs clean, health, `scheduleEnabled` true, 651 areas, one known feeder with four slots, every page opens, both photo flags false. Also check that Render passes on real visitor addresses correctly.
-3. The human adds the key and chooses **Save and deploy** (saving alone changes nothing). Claude repeats the check list, now with `photoEnabled` true and `photoFake` false, then tries the made-up sample bill once.
-4. Tester tests the https address at phone and desktop widths; Auditor checks the live API and headers without load-testing Gemini. The human opens it on a real phone.
-5. Claude puts the address in the README. No new deploy is needed for that.
-
-**If it goes wrong:** roll back to the last good deploy in Render, or run it on the laptop with `npm start`. If photo reading misbehaves, remove the key and deploy again. After either one, repeat the check list, because a rollback can bring back older settings.
 
 ## API
 Errors are always `{ "error": { "code", "message" } }`. There is no login.
