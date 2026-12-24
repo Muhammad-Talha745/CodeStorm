@@ -8,9 +8,15 @@ const T = {
   hours: { en: 'Hours a day', ur: 'روزانہ گھنٹے', roman: 'Rozana ghantay' },
   remove: { en: 'Remove', ur: 'ہٹائیں', roman: 'Hatayein' },
   units: { en: 'units', ur: 'یونٹ', roman: 'units' },
-  estimate: { en: 'Estimate for 30 days', ur: '30 دن کا اندازہ', roman: '30 din ka andaza' },
+  estimate: { en: 'Estimate for {days} days', ur: '{days} دن کا اندازہ', roman: '{days} din ka andaza' },
   empty: { en: 'Add an appliance to see your estimate.', ur: 'اندازہ دیکھنے کے لیے کوئی آلہ شامل کریں۔', roman: 'Andaza dekhne ke liye koi appliance shamil karein.' },
   fix: { en: 'Fix the numbers marked in red to see your estimate.', ur: 'اندازہ دیکھنے کے لیے سرخ خانوں کے نمبر درست کریں۔', roman: 'Andaza dekhne ke liye laal khanon ke number theek karein.' },
+  ranges: {
+    kw: { en: 'Load must be 0.1 to 50 kW.', ur: 'لوڈ 0.1 سے 50 کلو واٹ تک لکھیں۔', roman: 'Load 0.1 se 50 kW tak likhein.' },
+    count: { en: 'How many must be a whole number, 1 to 100.', ur: 'تعداد 1 سے 100 تک پورا نمبر لکھیں۔', roman: 'Tadaad 1 se 100 tak poora number likhein.' },
+    hours: { en: 'Hours a day must be 0 to 24.', ur: 'روزانہ گھنٹے 0 سے 24 تک لکھیں۔', roman: 'Rozana ghantay 0 se 24 tak likhein.' },
+    watts: { en: 'Watts must be 1 to 20,000.', ur: 'واٹ 1 سے 20,000 تک لکھیں۔', roman: 'Watts 1 se 20,000 tak likhein.' },
+  },
   how: { en: 'How we got this', ur: 'یہ کیسے بنا', roman: 'Yeh kaise bana' },
   total: { en: 'Estimated total', ur: 'کل اندازہ', roman: 'Kul andaza' },
   lines: {
@@ -78,48 +84,56 @@ try {
 function start(tariff, { appliances, sample }) {
   const byId = new Map(appliances.map((a) => [a.id, a]));
   let home = loadHome([...byId.keys()]);
-  // Fields with an unusable value. The last good value stays in `home`.
-  const wrong = new Set();
+  // Unusable entries, kept as typed so that redrawing the page never hides them:
+  // the home or an appliance -> { field: text }. The last good value stays in `home`.
+  const drafts = new Map();
 
-  function numberField(input, field, target) {
-    const key = input;
-    input.addEventListener('input', () => {
-      const value = input.value.trim() === '' ? NaN : Number(input.value);
-      const ok = isValid(field, value);
-      input.setAttribute('aria-invalid', String(!ok));
-      if (ok) { target()[field] = value; wrong.delete(key); } else wrong.add(key);
-      changed();
-    });
+  function showNumber(input, field, target) {
+    const draft = drafts.get(target)?.[field];
+    input.value = draft ?? target[field];
+    input.setAttribute('aria-invalid', String(draft !== undefined));
+  }
+
+  function readNumber(input, field, target) {
+    const value = input.value.trim() === '' ? NaN : Number(input.value);
+    const { [field]: _, ...others } = drafts.get(target) ?? {};
+    if (isValid(field, value)) target[field] = value;
+    else others[field] = input.value;
+    if (Object.keys(others).length > 0) drafts.set(target, others);
+    else drafts.delete(target);
+    input.setAttribute('aria-invalid', String(field in others));
+    changed();
   }
 
   function changed() {
-    if (wrong.size === 0) saveHome(home);
+    if (drafts.size === 0) saveHome(home);
     renderResult();
   }
 
   function renderConnection() {
-    $('kw').value = home.kw;
-    $('kw').removeAttribute('aria-invalid');
+    showNumber($('kw'), 'kw', home);
     document.querySelector(`[name="history"][value="${home.history}"]`).checked = true;
     $('phase').value = home.phase;
   }
 
   function renderItems() {
-    for (const input of [...wrong]) if (input !== $('kw')) wrong.delete(input);
     $('items').replaceChildren(...home.items.map((item, index) => {
       const name = pick(byId.get(item.id));
       const units = el('span', { className: 'quiet bill-item-units' });
       const fields = ['count', 'hours', 'watts'].map((field) => {
-        const input = el('input', { type: 'number', value: item[field], step: field === 'count' ? 1 : 'any', min: field === 'hours' ? 0 : 1 });
+        const input = el('input', { type: 'number', step: field === 'count' ? 1 : 'any', min: field === 'hours' ? 0 : 1 });
         input.inputMode = field === 'count' ? 'numeric' : 'decimal';
         input.setAttribute('aria-label', `${name}: ${pick(T[field])}`);
-        numberField(input, field, () => item);
+        showNumber(input, field, item);
+        input.addEventListener('input', () => readNumber(input, field, item));
         return el('label', { className: 'field' }, el('span', { textContent: pick(T[field]) }), input);
       });
       const remove = el('button', { type: 'button', className: 'bill-remove', textContent: pick(T.remove) });
       remove.setAttribute('aria-label', `${pick(T.remove)}: ${name}`);
       remove.addEventListener('click', () => {
         home.items.splice(index, 1);
+        drafts.delete(item);
+        if (home.items.length === 0) home.isSample = false;
         renderItems();
         changed();
         ($('items').querySelectorAll('.bill-remove')[index] ?? $('add-choice')).focus();
@@ -139,17 +153,19 @@ function start(tariff, { appliances, sample }) {
     $('items').querySelectorAll('.bill-item-units').forEach((node, i) =>
       node.replaceChildren(bdi(tidy(itemUnits(home.items[i], home.days))), ` ${pick(T.units)}`));
 
-    const message = wrong.size > 0 ? T.fix : home.items.length === 0 ? T.empty : null;
+    const message = drafts.size > 0 ? T.fix : home.items.length === 0 ? T.empty : null;
     $('breakdown').hidden = Boolean(message);
     if (message) {
-      $('result').replaceChildren(el('p', { textContent: pick(message) }));
+      const fields = new Set([...drafts.values()].flatMap(Object.keys));
+      $('result').replaceChildren(el('p', { textContent: pick(message) }),
+        ...[...fields].map((field) => el('p', { textContent: pick(T.ranges[field]) })));
       return;
     }
 
     const units = roundUnits(homeUnits(home.items, home.days));
     const bill = calculateBill({ ...home, units }, tariff);
     $('result').replaceChildren(
-      el('p', { textContent: pick(T.estimate) }),
+      el('p', { textContent: pick(T.estimate).replace('{days}', home.days) }),
       el('p', { className: 'bill-total' }, el('strong', {}, bdi(rupees(bill.total))), el('span', {}, bdi(units.toLocaleString('en-US')), ` ${pick(T.units)}`)));
     renderBreakdown(bill);
   }
@@ -213,7 +229,7 @@ function start(tariff, { appliances, sample }) {
   });
   function replaceHome(next) {
     home = next;
-    wrong.clear();
+    drafts.clear();
     renderConnection();
     renderItems();
     changed();
@@ -228,7 +244,7 @@ function start(tariff, { appliances, sample }) {
   });
   $('history').addEventListener('change', (event) => { home.history = event.target.value; changed(); });
   $('phase').addEventListener('change', () => { home.phase = $('phase').value; changed(); });
-  numberField($('kw'), 'kw', () => home);
+  $('kw').addEventListener('input', () => readNumber($('kw'), 'kw', home));
 
   $('sources').replaceChildren(...tariff.sources.map((s) =>
     el('li', {}, `${s.for}: `, el('a', { href: s.url, textContent: s.name, target: '_blank', rel: 'noopener' }))));

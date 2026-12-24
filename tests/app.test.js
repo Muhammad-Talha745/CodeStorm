@@ -91,3 +91,11 @@ test('a broken schedule does not stop the app', () =>
     assert.equal((await get('/api/health')).status, 200);
     assert.equal((await get('/api/schedule')).status, 503);
   }));
+
+test('JSON in an unsupported character set is the sender\'s mistake, not a server error', () => run({}, async (get) => {
+  const res = await get('/api/missing', {
+    method: 'POST', headers: { 'content-type': 'application/json; charset=iso-8859-1' }, body: '{}',
+  });
+  assert.equal(res.status, 415);
+  assert.equal((await res.json()).error.code, 'BAD_TYPE');
+}));
