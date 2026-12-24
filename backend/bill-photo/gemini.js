@@ -4,7 +4,7 @@ import { readyText } from './explain.js';
 import { FIELDS } from '../../frontend/shared/bill-numbers.js';
 
 // The light model is quick and read the sample bill correctly. The bigger one, often overloaded on the free plan,
-// steps in if the first fails. Together they stay under the page's 20 seconds.
+// steps in if the first fails. Together they stay under the 20 seconds that index.js allows.
 const MODELS = [{ model: 'gemini-3.5-flash-lite', ms: 8_000 }, { model: 'gemini-helium', ms: 11_000 }];
 const NO_SECOND_TRY = [400, 401, 403]; // A wrong key or request fails the same way on both.
 
@@ -41,40 +41,41 @@ About this bill: ${facts.length > 0 ? facts.join('; ') : 'none'}.`;
 export function createGemini({ apiKey, baseUrl, models = MODELS }) {
   const client = new GoogleGenAI({ apiKey, ...(baseUrl && { httpOptions: { baseUrl } }) });
 
-  async function askModel({ model, ms }, input, schema) {
+  async function askModel({ model, ms }, input, schema, signal) {
+    const limit = AbortSignal.timeout(ms); // The library drops its own time limit when it is given a signal.
     const reply = await client.interactions.create(
       {
         model, input, store: false,
         generation_config: { thinking_level: 'minimal' }, // Copying and explaining need speed, not long thinking.
         response_format: { type: 'text', mime_type: 'application/json', schema },
       },
-      { timeout: ms, maxRetries: 0 },
+      { signal: signal ? AbortSignal.any([signal, limit]) : limit, maxRetries: 0 },
     );
     return JSON.parse(reply.output_text);
   }
 
-  async function ask(input, schema) {
+  async function ask(input, schema, signal) {
     const [first, second] = models;
     try {
-      return await askModel(first, input, schema);
+      return await askModel(first, input, schema, signal);
     } catch (err) {
-      if (NO_SECOND_TRY.includes(err?.status)) throw err;
+      if (signal?.aborted || NO_SECOND_TRY.includes(err?.status)) throw err;
       console.error('Gemini: trying the second model after', err?.name, err?.status ?? '');
-      return askModel(second, input, schema);
+      return askModel(second, input, schema, signal);
     }
   }
 
   return {
-    readBill: (jpeg) => ask([
+    readBill: (jpeg, { signal } = {}) => ask([
       { type: 'text', text: READ },
       { type: 'image', data: jpeg.toString('base64'), mime_type: 'image/jpeg' },
-    ], readSchema),
+    ], readSchema, signal),
 
     /** Gets field names and plain facts, never the person's numbers. */
-    explain: ({ fields, facts, language }) => ask(explainPrompt(fields, facts, language), {
+    explain: ({ fields, facts, language }, { signal } = {}) => ask(explainPrompt(fields, facts, language), {
       type: 'object',
       properties: Object.fromEntries(fields.map((name) => [name, { type: 'string' }])),
       required: fields,
-    }),
+    }, signal),
   };
 }

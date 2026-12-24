@@ -17,9 +17,9 @@ export const FAKE_REPLIES = {
 
 export const createFakeGemini = () => ({
   isFake: true,
-  async readBill(jpeg, reply = 'ok') {
+  async readBill(jpeg, { fakeReply = 'ok' } = {}) {
     await wait(600);
-    return (FAKE_REPLIES[reply] ?? FAKE_REPLIES.ok)();
+    return (FAKE_REPLIES[fakeReply] ?? FAKE_REPLIES.ok)();
   },
   // No real words to offer, so the ready-made explanations are shown.
   async explain() { throw new Error('The fake Gemini does not write explanations'); },

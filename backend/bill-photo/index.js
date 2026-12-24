@@ -19,11 +19,25 @@ function limitTo(max, address = (req) => req.ip) {
   };
 }
 
-/** Stops waiting after `ms`, whatever the call itself does. */
-function within(ms, promise) {
-  let timer;
-  const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Timed out')), ms); });
-  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+/**
+ * Runs `call(signal)`. After `ms`, or when the person leaves, it stops waiting and tells the call to stop too,
+ * so that nothing more is sent to Google.
+ */
+async function within(ms, res, call) {
+  const stop = new AbortController();
+  const stopped = new Promise((_, reject) => { stop.signal.addEventListener('abort', () => reject(stop.signal.reason), { once: true }); });
+  stopped.catch(() => {}); // It may be rejected when nobody is waiting any more.
+  const left = () => stop.abort(new Error('The person left'));
+  const timer = setTimeout(() => stop.abort(new Error('Timed out')), ms);
+  res.once('close', left);
+  try {
+    if (res.destroyed) left();
+    stop.signal.throwIfAborted();
+    return await Promise.race([call(stop.signal), stopped]);
+  } finally {
+    clearTimeout(timer);
+    res.off('close', left);
+  }
 }
 
 /** `gemini` is null when there is no key: reading photos is off, and explanations use the ready-made text. */
@@ -46,8 +60,10 @@ export function createBillPhotoRouter({ gemini, timeoutMs = 20_000, perMinute = 
 
       let reply;
       try {
-        reply = await within(timeoutMs, gemini.readBill(photo.data, gemini.isFake ? req.get('X-Fake-Reply') : undefined));
+        reply = await within(timeoutMs, res, (signal) =>
+          gemini.readBill(photo.data, { signal, fakeReply: gemini.isFake ? req.get('X-Fake-Reply') : undefined }));
       } catch (err) {
+        if (res.destroyed) return;
         // Only the kind of error: its message could hold part of a reply.
         console.error('Gemini could not read a photo:', err?.name, err?.status ?? '');
         if (err?.status === 429) throw new ApiError(429, 'TOO_MANY', 'The photo reader is busy. Please try later.');
@@ -73,8 +89,10 @@ export function createBillPhotoRouter({ gemini, timeoutMs = 20_000, perMinute = 
     let written = {};
     if (gemini && !gemini.isFake) {
       try {
-        written = (await within(timeoutMs, gemini.explain({ fields, facts: factsAbout(clean), language }))) ?? {};
+        written = (await within(timeoutMs, res, (signal) =>
+          gemini.explain({ fields, facts: factsAbout(clean), language }, { signal }))) ?? {};
       } catch (err) {
+        if (res.destroyed) return;
         console.error('Gemini could not explain a bill:', err?.name, err?.status ?? '');
       }
     }

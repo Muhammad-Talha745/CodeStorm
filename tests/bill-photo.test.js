@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
@@ -231,6 +232,58 @@ test('the real client sends what Google documents, and tries the second model on
     google.closeAllConnections();
     google.close();
   }
+});
+
+test('a disconnected photo request does not start a second upload', { timeout: 5000 }, async t => {
+  const models = [];
+  const first = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  const finished = Promise.withResolvers();
+  const provider = createServer(async (req, res) => {
+    let raw = '';
+    for await (const chunk of req) raw += chunk;
+    models.push(JSON.parse(raw).model);
+    first.resolve();
+    await release.promise;
+    res.writeHead(503, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ error: { code: 503, message: 'busy' } }));
+  }).listen(0, '127.0.0.1');
+  const db = openDb(':memory:');
+  const servers = [provider];
+  t.after(() => {
+    release.resolve();
+    for (const server of servers) { server.closeAllConnections(); server.close(); }
+    db.close();
+  });
+  await once(provider, 'listening');
+  const client = createGemini({ apiKey: 'local-only', baseUrl: 'http://127.0.0.1:' + provider.address().port });
+  const gemini = { readBill: (...args) => client.readBill(...args).finally(finished.resolve) };
+  const app = (await createApp({ db, gemini })).listen(0, '127.0.0.1');
+  servers.push(app);
+  await once(app, 'listening');
+  const closed = new Promise(resolve => app.once('request', (_, res) => {
+    res.once('close', () => resolve(!res.writableFinished));
+  }));
+  const controller = new AbortController();
+  const request = fetch('http://127.0.0.1:' + app.address().port + '/api/bill-photo', {
+    method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: jpeg(), signal: controller.signal,
+  });
+  await first.promise;
+  controller.abort();
+  await assert.rejects(request, { name: 'AbortError' });
+  assert.equal(await closed, true);
+  release.resolve();
+  await finished.promise;
+  assert.deepEqual(models, ['gemini-3.5-flash-lite']);
+});
+
+test('running out of time tells Gemini to stop', async () => {
+  let signal;
+  const gemini = { readBill: (photo, options) => { signal = options.signal; return new Promise(() => {}); } };
+  await quietly(() => run(gemini, async ({ photo }) => {
+    assert.equal((await photo(jpeg())).status, 502);
+    assert.equal(signal.aborted, true);
+  }, { timeoutMs: 200 }));
 });
 
 test('the sample bill matches our own rates, its picture and its own total', () => {
