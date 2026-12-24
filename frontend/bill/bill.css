@@ -1,33 +1,269 @@
-section { margin-block-end: 2rem; }
-.bill-item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-.bill-item-head h3 { font-size: 1.1rem; margin: 0; }
-.bill-item-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin-top: 0.5rem; }
-.bill-item-fields .field { margin: 0; font-size: 0.9rem; align-content: end; }
-.bill-item-fields input { font-size: 1.1rem; }
-input[aria-invalid="true"] { border-color: var(--danger) !important; background: var(--danger-wall) !important; }
-.bill-remove { border: 0; background: none; color: var(--danger); font: inherit; text-decoration: underline; min-height: 44px; padding: 0; cursor: pointer; }
-.bill-add { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; align-items: end; margin-bottom: 0.75rem; }
-.bill-add .field { margin: 0; }
+.bill-main {
+  padding-bottom: 2rem;
+}
 
-.bill-result { position: sticky; bottom: 0; margin-inline: -1rem; padding: 0.75rem 1rem; background: var(--enamel-dark); color: #fff; }
-.bill-result p { margin: 0; }
-.bill-total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 1rem; }
-.bill-total strong { font-size: 1.9rem; line-height: 1.2; letter-spacing: -0.02em; }
+@media (max-width: 57.99rem) {
+  .site-footer {
+    padding-bottom: 6.5rem;
+  }
+}
 
-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-:is(th, td) { padding: 0.5rem 0; border-bottom: 1px solid var(--line); text-align: start; font-weight: 400; vertical-align: top; }
-td { text-align: end; white-space: nowrap; padding-inline-start: 1rem; }
-tr:last-child :is(th, td) { border: 0; font-weight: 800; font-size: 1.15rem; }
-th small { display: block; color: var(--ink-soft); }
+.bill-layout {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+}
 
-.bill-about summary { min-height: 44px; padding: 0.5rem 0; font-weight: 700; cursor: pointer; }
-.bill-about ul { padding-inline-start: 1.25rem; }
-@media (min-width: 46rem) { .bill-result { margin-inline: 0; border-radius: 10px 10px 0 0; } }
+@media (min-width: 58rem) {
+  .bill-main {
+    padding-bottom: 5rem;
+  }
 
-.bill-choices { border: 0; margin: 0 0 1rem; padding: 0; }
-.bill-choices legend { font-weight: 600; padding: 0; margin-bottom: 0.25rem; }
-.bill-choices label { display: flex; align-items: center; gap: 0.75rem; min-height: 48px; padding: 0.35rem 0; border-bottom: 1px solid var(--line); cursor: pointer; }
-.bill-choices input { width: 1.5rem; height: 1.5rem; flex: none; accent-color: var(--enamel); }
+  .bill-layout {
+    grid-template-columns: 1.25fr 1fr;
+    gap: 1.5rem;
+  }
 
-.bill-slab { background: var(--panel); border: 1px solid var(--line); border-top: 8px solid var(--danger); padding: 1rem; }
-#slab-main { font-size: 1.15rem; font-weight: 700; }
+  .bill-right {
+    position: sticky;
+    top: 5.25rem;
+  }
+}
+
+.bill-items > li {
+  background: var(--wall);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.bill-items > li:last-child {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 0;
+}
+
+.bill-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.bill-item-head h3 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.bill-item-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+
+.bill-item-fields .field {
+  margin: 0;
+  font-size: 0.86rem;
+  align-content: end;
+}
+
+.bill-item-fields input {
+  font-size: 1.05rem;
+  min-height: 44px;
+  font-variant-numeric: tabular-nums;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--danger) !important;
+  background: var(--danger-wall) !important;
+}
+
+.bill-remove {
+  border: 0;
+  background: none;
+  color: var(--danger);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+  min-height: 40px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.bill-add {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.65rem;
+  align-items: end;
+  margin: 1rem 0 0.85rem;
+}
+
+.bill-add .field {
+  margin: 0;
+}
+
+.bill-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+/* Digital Meter Readout */
+.bill-result {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 30;
+  padding: 0.85rem 1rem;
+  background: linear-gradient(135deg, var(--enamel-dark) 0%, #094a45 100%);
+  color: #fff;
+  box-shadow: 0 -6px 24px rgba(7, 56, 52, 0.24);
+  border-top: 2px solid var(--bulb);
+}
+
+.bill-result p {
+  margin: 0;
+}
+
+.bill-total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 1rem;
+}
+
+.bill-total strong {
+  font-size: 1.85rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--bulb);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 58rem) {
+  .bill-result {
+    position: static;
+    border-radius: var(--radius-md);
+    border-top: 0;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 1.35rem 1.5rem;
+    margin-bottom: 1.15rem;
+    box-shadow: var(--shadow-md);
+  }
+
+  .bill-total strong {
+    font-size: 2.2rem;
+  }
+}
+
+.bill-breakdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.bill-breakdown :is(th, td) {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  font-weight: 500;
+  vertical-align: top;
+}
+
+.bill-breakdown td {
+  text-align: end;
+  white-space: nowrap;
+  padding-inline-start: 1rem;
+  font-weight: 600;
+}
+
+.bill-breakdown tr:last-child :is(th, td) {
+  border: 0;
+  padding-top: 0.85rem;
+  font-weight: 800;
+  font-size: 1.12rem;
+  color: var(--enamel-dark);
+}
+
+.bill-breakdown th small {
+  display: block;
+  color: var(--ink-soft);
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+
+.bill-choices {
+  border: 0;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.bill-choices legend {
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 0;
+  margin-bottom: 0.5rem;
+}
+
+.bill-choices label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 50px;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.45rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--wall);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.bill-choices label:hover {
+  border-color: var(--enamel);
+  background: var(--enamel-soft);
+}
+
+.bill-choices label:has(input:checked) {
+  border-color: var(--enamel);
+  background: var(--enamel-soft);
+  font-weight: 600;
+}
+
+.bill-choices input {
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: none;
+  accent-color: var(--enamel);
+}
+
+.bill-slab {
+  border-top: 6px solid var(--danger);
+  background: linear-gradient(180deg, #fff9f8 0%, #fff 45%);
+}
+
+#slab-main {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.bill-about summary {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.bill-about ul {
+  padding-inline-start: 1.25rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.bill-about li {
+  margin-bottom: 0.35rem;
+}

@@ -32,11 +32,40 @@ for (const page of PAGES) {
   nav.append(link);
 }
 
+const logo = el('img', {
+  className: 'site-logo',
+  src: '/shared/icon.svg',
+  alt: '',
+  width: 30,
+  height: 30,
+});
+
+const brand = el('a', { className: 'site-name', href: '/' }, logo, el('span', { textContent: 'Bijli Buddy' }));
+const langWrap = el('div', { className: 'site-lang-wrap' }, select);
+
 document.body.prepend(
   el('header', { className: 'site-header' },
-    el('div', { className: 'site-header-row' },
-      el('a', { className: 'site-name', href: '/', textContent: 'Bijli Buddy' }), select),
-    nav));
+    el('div', { className: 'site-header-inner' },
+      el('div', { className: 'site-header-row' }, brand, langWrap),
+      nav)));
+
+const footerLeft = el('span');
+Object.assign(footerLeft.dataset, {
+  en: 'Bijli Buddy — Built for Karachi K-Electric households. Free, private, no login required.',
+  ur: 'بجلی بڈی — کراچی کے کے الیکٹرک گھروں کے لیے۔ مفت، محفوظ، لاگ ان کی ضرورت نہیں۔',
+  roman: 'Bijli Buddy — Karachi ke K-Electric gharon ke liye. Muft, mehfooz, login ki zaroorat nahi.',
+});
+
+const footerRight = el('span');
+Object.assign(footerRight.dataset, {
+  en: 'Estimates only · Verify final figures on your KE bill',
+  ur: 'صرف اندازہ · حتمی رقم اپنے کے الیکٹرک بل پر چیک کریں',
+  roman: 'Sirf andaza · Aakhri raqam apne KE bill par check karein',
+});
+
+document.body.append(
+  el('footer', { className: 'site-footer' },
+    el('div', { className: 'site-footer-inner' }, footerLeft, footerRight)));
 
 // An element with data-needs="scheduleEnabled" shows only when that part is ready;
 // data-until="scheduleEnabled" shows only while it is not.
@@ -44,3 +73,6 @@ for (const node of document.querySelectorAll('[data-needs]')) node.hidden = !con
 for (const node of document.querySelectorAll('[data-until]')) node.hidden = Boolean(config[node.dataset.until]);
 
 applyLang();
+
+const activeTab = nav.querySelector('a[aria-current="page"]');
+if (activeTab) activeTab.scrollIntoView({ inline: 'nearest', block: 'nearest' });

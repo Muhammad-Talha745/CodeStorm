@@ -1,18 +1,168 @@
-section { margin-block-end: 2rem; }
-.save-now { font-size: 1.1rem; }
-.save-now strong { font-size: 1.5rem; }
-.save-slab { background: var(--panel); border: 1px solid var(--line); border-top: 8px solid var(--danger); padding: 1rem; }
-.save-main { font-size: 1.2rem; font-weight: 700; }
-.save-tip { font-weight: 700; color: var(--enamel); }
+.save-empty {
+  text-align: start;
+}
 
-/* From the limit below to the limit above, with a mark where this home is. */
-.save-scale { position: relative; display: flex; justify-content: space-between; padding-top: 2.4rem; margin-bottom: 0.75rem; font-weight: 700; }
-.save-scale-bar { position: absolute; inset-inline: 0; top: 1rem; height: 1.1rem; background: var(--wall); border: 1px solid var(--line); border-inline-end: 6px solid var(--danger); }
-.save-scale-fill { display: block; height: 100%; background: var(--enamel); border-inline-end: 6px solid var(--bulb); box-sizing: content-box; max-width: calc(100% - 6px); }
+.save-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  background: linear-gradient(135deg, var(--enamel-dark) 0%, var(--enamel) 100%);
+  color: #fff;
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.35rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow-md);
+}
 
-.save-ideas { margin: 0 0 1rem; padding: 0; list-style: none; counter-reset: rank; }
-.save-ideas li { counter-increment: rank; display: grid; grid-template-columns: 2rem 1fr; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
-.save-ideas li::before { content: counter(rank); font-size: 1.25rem; font-weight: 800; color: var(--enamel); }
-.save-ideas h3 { font-size: 1.1rem; margin: 0; }
-.save-ideas p { margin: 0; }
-.save-amount { font-size: 1.25rem; font-weight: 800; }
+.save-now {
+  font-size: 1.05rem;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.save-now strong {
+  font-size: 1.6rem;
+  color: var(--bulb);
+  font-variant-numeric: tabular-nums;
+}
+
+.save-edit-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #fff;
+}
+
+.save-edit-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: #fff;
+  color: #fff;
+}
+
+.save-layout {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (min-width: 58rem) {
+  .save-layout {
+    grid-template-columns: 1fr 1.15fr;
+    gap: 1.5rem;
+  }
+}
+
+.save-slab {
+  border-top: 6px solid var(--danger);
+  background: linear-gradient(180deg, #fff9f8 0%, #fff 38%);
+}
+
+.save-main {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.save-simulator {
+  background: var(--wall);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.95rem 1rem;
+  margin: 1rem 0;
+}
+
+.save-tip {
+  font-weight: 800;
+  color: var(--enamel-dark);
+  margin: 0;
+}
+
+/* Tariff meter gauge */
+.save-scale {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 2.5rem;
+  margin-bottom: 0.9rem;
+  font-weight: 800;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.save-scale-bar {
+  position: absolute;
+  inset-inline: 0;
+  top: 0.85rem;
+  height: 1.25rem;
+  background: var(--wall-deep);
+  border: 1px solid var(--line);
+  border-inline-end: 6px solid var(--danger);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.save-scale-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--enamel) 0%, var(--enamel-mid) 100%);
+  border-inline-end: 5px solid var(--bulb);
+  box-sizing: content-box;
+  max-width: calc(100% - 5px);
+}
+
+.save-ideas {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: rank;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.save-ideas li {
+  counter-increment: rank;
+  display: grid;
+  grid-template-columns: 2.4rem 1fr;
+  gap: 0.75rem;
+  align-items: start;
+  background: var(--wall);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.95rem 1rem;
+}
+
+.save-ideas li::before {
+  content: counter(rank);
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  background: var(--enamel);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.save-ideas h3 {
+  font-size: 1.04rem;
+  margin: 0 0 0.2rem;
+}
+
+.save-ideas p {
+  margin: 0.15rem 0 0;
+  font-size: 0.94rem;
+}
+
+.save-amount {
+  font-size: 1.22rem;
+  font-weight: 800;
+  color: var(--enamel-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.save-footnote {
+  font-size: 0.88rem;
+}
