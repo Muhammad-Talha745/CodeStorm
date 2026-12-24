@@ -117,6 +117,26 @@ test('too many tries are slowed down', () => run(createFakeGemini(), async ({ ph
   assert.deepEqual(codes, [422, 422, 429]);
 }, { perMinute: 2 }));
 
+test('only BEHIND_PROXY=1 enables proxy trust by default', async () => {
+  const original = process.env.BEHIND_PROXY;
+  try {
+    for (const value of [undefined, '', '0', '1', 'true', 'false', '01', '1 ', '2']) {
+      if (value === undefined) delete process.env.BEHIND_PROXY;
+      else process.env.BEHIND_PROXY = value;
+      const db = openDb(':memory:');
+      try {
+        const app = await createApp({ db });
+        assert.equal(app.get('trust proxy'), value === '1', String(value));
+      } finally {
+        db.close();
+      }
+    }
+  } finally {
+    if (original === undefined) delete process.env.BEHIND_PROXY;
+    else process.env.BEHIND_PROXY = original;
+  }
+});
+
 test('behind a proxy each visitor has their own limit, and there is one for everyone', async () => {
   const from = (address) => ({ 'X-Fake-Reply': 'notbill', 'X-Forwarded-For': address });
   const codes = async (photo, addresses) => { const all = []; for (const a of addresses) all.push((await photo(jpeg(), from(a))).status); return all; };

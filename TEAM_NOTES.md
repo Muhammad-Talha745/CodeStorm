@@ -107,11 +107,15 @@ renderNoMatch(els.emptyResult, {
 
 **Reminders:** a web page cannot remind reliably once it is closed. Offer an "Add to calendar" file (`.ics`) with an alarm, and page notifications only as an extra. Made-up times must carry `tag-sample`, and the calendar event title must start with "SAMPLE". Calendar events use the `Asia/Karachi` time zone, repeat weekly, and stop at `validTo`. If `validTo` is `null`, they repeat for 4 weeks only.
 
-## Going online: Cloudflare (chosen by the human on 2026-12-25; not planned yet)
-The way to run the app there still needs a plan and the human's approval. Known so far:
-- **Data:** nothing on the server has to survive a restart. SQLite holds only the K-Electric schedule, rebuilt from `backend/schedule/data.json` at start. Personal settings stay on each phone, and do not move from localhost to a new address.
-- **Key:** only the human enters `GEMINI_API_KEY` at the host. Never in chat, Git or a tool call.
-- **Visitor addresses:** set `BEHIND_PROXY=1` there, and check that real visitor addresses arrive.
+## Going online: Cloudflare Quick Tunnel (chosen by the human, 2026-12-25)
+The app runs on the laptop, and `cloudflared` gives it a public `https://….trycloudflare.com` address. No account needed.
+- **Limits:** works only while the laptop is awake and online with both programs running. A new tunnel may get a new address, so share the link late. Cloudflare says it is for testing, with no uptime guarantee.
+- **App:** port 3000 with `BEHIND_PROXY=1`. While `GEMINI_API_KEY` is set to empty, photo reading is off.
+- **Tunnel:** `var/cloudflared/cloudflared.exe` (2026.12.2, checksum checked). `var/` is not in Git; `creds.json` there is secret.
+- **If `cloudflared tunnel --url http://localhost:3000` times out** (it did on 2026-12-25): request the address with a direct POST to `https://api.trycloudflare.com/tunnel`, save its credentials in `creds.json`, then use `tunnel --url http://localhost:3000 run --credentials-file creds.json <id>`.
+- **Before photo reading goes on:** the human reads the real limits in Google AI Studio, and `GEMINI_CALLS_PER_MINUTE` is set below them.
+- **Known gap:** through the tunnel a visitor can fake an address and avoid the per-visitor limit. The shared Gemini limit still holds.
+- **Data:** nothing on the server has to survive a restart. Personal settings stay on each phone, and do not move from localhost to a new address.
 
 ## Shared Gemini limit (done, both approved)
 - One counter for photos and explanations together, counting every real call to Google, backup calls included. It does not depend on the visitor's address. The per-visitor limits stay.
