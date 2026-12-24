@@ -1,33 +1,53 @@
-section { margin-block-end: 2rem; }
-.bill-item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-.bill-item-head h3 { font-size: 1.1rem; margin: 0; }
-.bill-item-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin-top: 0.5rem; }
-.bill-item-fields .field { margin: 0; font-size: 0.9rem; align-content: end; }
-.bill-item-fields input { font-size: 1.1rem; }
-input[aria-invalid="true"] { border-color: var(--danger) !important; background: var(--danger-wall) !important; }
-.bill-remove { border: 0; background: none; color: var(--danger); font: inherit; text-decoration: underline; min-height: 44px; padding: 0; cursor: pointer; }
-.bill-add { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; align-items: end; margin-bottom: 0.75rem; }
-.bill-add .field { margin: 0; }
+section { margin-block-end: 1.75rem; }
 
-.bill-result { position: sticky; bottom: 0; margin-inline: -1rem; padding: 0.75rem 1rem; background: var(--enamel-dark); color: #fff; }
-.bill-result p { margin: 0; }
+.bill-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: 0.5rem; margin-bottom: 0.75rem; }
+.bill-tile { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; min-height: 6.4rem; padding: 0.6rem 0.3rem 0.3rem; border: 2px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font: inherit; font-size: 0.85rem; font-weight: 600; line-height: 1.25; cursor: pointer; }
+html[lang="ur"] .bill-tile { line-height: 1.7; }
+.bill-tile .icon { width: 2.4rem; height: 2.4rem; color: var(--enamel); }
+.bill-tile-on { border-color: var(--enamel); background: #e5f3ef; }
+.bill-tile-count { margin-top: auto; min-height: 1.25em; font-size: 0.8rem; font-weight: 700; color: var(--enamel); }
+.bill-buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+#items > li { padding: 0.4rem 0 0; }
+.bill-item-head { display: flex; align-items: center; gap: 0.6rem; }
+.bill-item-head .icon { color: var(--enamel); }
+.bill-item-head h3 { flex: 1; font-size: 1.05rem; line-height: 1.3; margin: 0; }
+html[lang="ur"] .bill-item-head h3 { line-height: 1.8; }
+.bill-item-units { white-space: nowrap; font-size: 0.9rem; }
+.bill-remove { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; }
+.bill-remove .icon { color: var(--danger); }
+.bill-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; max-width: 26rem; }
+.bill-stepper { font-size: 0.85rem; font-weight: 600; }
+.bill-step-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; }
+.bill-step { display: grid; place-items: center; height: 46px; padding: 0; border: 0; border-radius: 8px; background: var(--enamel); color: #fff; cursor: pointer; }
+.bill-step[aria-disabled="true"] { background: var(--line); color: var(--ink-soft); }
+.bill-step-row input { width: 100%; height: 46px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 1.2rem; font-weight: 700; text-align: center; appearance: textfield; }
+.bill-step-row input::-webkit-inner-spin-button { appearance: none; }
+.bill-step-hint { display: block; text-align: center; font-weight: 400; }
+.bill-details summary { min-height: 44px; padding: 0.55rem 0; font-size: 0.9rem; color: var(--enamel); cursor: pointer; }
+.bill-details .field { margin: 0; }
+.bill-link { border: 0; background: none; color: var(--enamel); font: inherit; text-align: start; text-decoration: underline; min-height: 44px; padding: 0; cursor: pointer; }
+input[aria-invalid="true"] { outline: 2px solid var(--danger); background: var(--danger-wall) !important; }
+
+/* Stays in view above the menu while people tap, so they see the bill change. */
+.bill-result { position: sticky; z-index: 5; bottom: var(--bar); margin-inline: -1rem; padding: 0.6rem 1rem; background: var(--enamel-dark); color: #fff; border-bottom: 1px solid var(--enamel); }
+.bill-result p { margin: 0; line-height: 1.4; }
 .bill-total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 1rem; }
-.bill-total strong { font-size: 1.9rem; line-height: 1.2; letter-spacing: -0.02em; }
+.bill-total strong { font-size: 2.3rem; line-height: 1.15; letter-spacing: -0.02em; color: var(--bulb); }
+@media (min-width: 46rem) { .bill-result { margin-inline: 0; border-radius: 10px 10px 0 0; } }
+
+.bill-slab { background: var(--panel); border: 1px solid var(--line); border-top: 8px solid var(--danger); padding: 1rem; }
+#slab-main { font-size: 1.15rem; font-weight: 700; }
+
+.bill-using { margin: 0 0 0.75rem; padding-inline-start: 1.25rem; }
+.bill-choices { border: 0; margin: 0 0 1rem; padding: 0; }
+.bill-choices legend { font-weight: 600; padding: 0; margin-bottom: 0.25rem; }
+.bill-choices label { display: flex; align-items: center; gap: 0.75rem; min-height: 48px; padding: 0.35rem 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.bill-choices input { width: 1.5rem; height: 1.5rem; flex: none; accent-color: var(--enamel); }
 
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 :is(th, td) { padding: 0.5rem 0; border-bottom: 1px solid var(--line); text-align: start; font-weight: 400; vertical-align: top; }
 td { text-align: end; white-space: nowrap; padding-inline-start: 1rem; }
 tr:last-child :is(th, td) { border: 0; font-weight: 800; font-size: 1.15rem; }
 th small { display: block; color: var(--ink-soft); }
-
-.bill-about summary { min-height: 44px; padding: 0.5rem 0; font-weight: 700; cursor: pointer; }
-.bill-about ul { padding-inline-start: 1.25rem; }
-@media (min-width: 46rem) { .bill-result { margin-inline: 0; border-radius: 10px 10px 0 0; } }
-
-.bill-choices { border: 0; margin: 0 0 1rem; padding: 0; }
-.bill-choices legend { font-weight: 600; padding: 0; margin-bottom: 0.25rem; }
-.bill-choices label { display: flex; align-items: center; gap: 0.75rem; min-height: 48px; padding: 0.35rem 0; border-bottom: 1px solid var(--line); cursor: pointer; }
-.bill-choices input { width: 1.5rem; height: 1.5rem; flex: none; accent-color: var(--enamel); }
-
-.bill-slab { background: var(--panel); border: 1px solid var(--line); border-top: 8px solid var(--danger); padding: 1rem; }
-#slab-main { font-size: 1.15rem; font-weight: 700; }
+#left-out, #sources { padding-inline-start: 1.25rem; }

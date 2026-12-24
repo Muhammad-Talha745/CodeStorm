@@ -1,11 +1,12 @@
+import { icon } from './icons.js';
 import { LANGS, applyLang, getLang, setLang } from './lang.js';
 
 const PAGES = [
-  { href: '/', en: 'Home', ur: 'ہوم', roman: 'Home' },
-  { href: '/bill/', en: 'Bill', ur: 'بل', roman: 'Bill' },
-  { href: '/savings/', en: 'Save', ur: 'بچت', roman: 'Bachat' },
-  { href: '/photo/', en: 'Understand', ur: 'بل سمجھیں', roman: 'Samjhein' },
-  { href: '/schedule/', en: 'Load-shedding', ur: 'لوڈ شیڈنگ', roman: 'Load-shedding', needs: 'scheduleEnabled' },
+  { href: '/', icon: 'home', en: 'Home', ur: 'ہوم', roman: 'Home' },
+  { href: '/bill/', icon: 'bill', en: 'Bill', ur: 'بل', roman: 'Bill' },
+  { href: '/savings/', icon: 'save', en: 'Save', ur: 'بچت', roman: 'Bachat' },
+  { href: '/schedule/', icon: 'cut', en: 'Power cuts', ur: 'بجلی بند', roman: 'Bijli band', needs: 'scheduleEnabled' },
+  { href: '/photo/', icon: 'photo', en: 'My bill', ur: 'میرا بل', roman: 'Mera bill' },
 ];
 
 const el = (tag, props = {}, ...children) => {
@@ -26,8 +27,9 @@ const nav = el('nav', { className: 'site-nav' });
 nav.setAttribute('aria-label', 'Main');
 for (const page of PAGES) {
   if (page.needs && !config[page.needs]) continue;
-  const link = el('a', { href: page.href });
-  Object.assign(link.dataset, { en: page.en, ur: page.ur, roman: page.roman });
+  const label = el('span');
+  Object.assign(label.dataset, { en: page.en, ur: page.ur, roman: page.roman });
+  const link = el('a', { href: page.href }, icon(page.icon), label);
   if (location.pathname === page.href) link.setAttribute('aria-current', 'page');
   nav.append(link);
 }
@@ -35,8 +37,9 @@ for (const page of PAGES) {
 document.body.prepend(
   el('header', { className: 'site-header' },
     el('div', { className: 'site-header-row' },
-      el('a', { className: 'site-name', href: '/', textContent: 'Bijli Buddy' }), select),
-    nav));
+      el('a', { className: 'site-name', href: '/', textContent: 'Bijli Buddy' }),
+      el('label', { className: 'site-lang' }, icon('globe'), select))));
+document.body.append(nav);
 
 // An element with data-needs="scheduleEnabled" shows only when that part is ready;
 // data-until="scheduleEnabled" shows only while it is not.

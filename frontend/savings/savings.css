@@ -1,8 +1,9 @@
 section { margin-block-end: 2rem; }
-.save-now { font-size: 1.1rem; }
-.save-now strong { font-size: 1.5rem; }
-.save-slab { background: var(--panel); border: 1px solid var(--line); border-top: 8px solid var(--danger); padding: 1rem; }
-.save-main { font-size: 1.2rem; font-weight: 700; }
+.save-best { background: var(--enamel); color: #fff; border-radius: 10px; padding: 1rem 1.1rem; font-size: 1.5rem; font-weight: 800; line-height: 1.3; text-wrap: balance; }
+html[lang="ur"] .save-best { line-height: 1.9; }
+.save-best bdi:last-of-type { color: var(--bulb); }
+.save-slab #slab-main { font-weight: 700; }
+.save-slab p:last-child { margin: 0; }
 .save-tip { font-weight: 700; color: var(--enamel); }
 
 /* From the limit below to the limit above, with a mark where this home is. */
@@ -11,6 +12,7 @@ section { margin-block-end: 2rem; }
 .save-scale-fill { display: block; height: 100%; background: var(--enamel); border-inline-end: 6px solid var(--bulb); box-sizing: content-box; max-width: calc(100% - 6px); }
 
 .save-ideas { margin: 0 0 1rem; padding: 0; list-style: none; counter-reset: rank; }
+#ideas-rest { counter-reset: rank 3; }
 .save-ideas li { counter-increment: rank; display: grid; grid-template-columns: 2rem 1fr; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
 .save-ideas li::before { content: counter(rank); font-size: 1.25rem; font-weight: 800; color: var(--enamel); }
 .save-ideas h3 { font-size: 1.1rem; margin: 0; }
