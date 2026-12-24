@@ -7,8 +7,9 @@ const AMOUNTS = ['energy', 'fixed', 'fuel', 'quarterly', 'surcharge', 'duty', 'g
 export function compareTotal(numbers) {
   if ([...AMOUNTS, 'total'].some((name) => numbers[name] === null)) return null;
   const sum = AMOUNTS.reduce((all, name) => all + numbers[name], 0);
-  const gap = Math.abs(numbers.total - sum);
-  return { sum, gap, match: gap < 0.005 ? 'exact' : gap <= 5 ? 'close' : 'off' }; // Bills round each line a little.
+  // Compared as shown on the page, to the paisa.
+  const gap = Math.abs(Math.round(numbers.total * 100) - Math.round(sum * 100)) / 100;
+  return { sum, gap, match: gap === 0 ? 'exact' : gap <= 5 ? 'close' : 'off' }; // Bills round each line a little.
 }
 
 /** If a few units pushed the bill into a higher rate: how many, and past which limit. Otherwise null. */

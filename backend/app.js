@@ -21,9 +21,11 @@ async function loadSchedule(root, db) {
 }
 
 /** `gemini` reads bill photos; null switches that off. `root` and `photoLimits` are only changed by tests. */
-export async function createApp({ db, gemini = null, root = ROOT, photoLimits = {} }) {
+export async function createApp({ db, gemini = null, root = ROOT, photoLimits = {}, behindProxy = Boolean(process.env.RENDER) }) {
   const app = express();
   app.disable('x-powered-by');
+  // On Render every request comes from its proxy, which passes on the visitor's own address.
+  app.set('trust proxy', behindProxy);
 
   app.use((req, res, next) => {
     res.set({

@@ -27,8 +27,8 @@ const jpeg = (width = 800, height = 1200) => {
     part(0xda, [1, 1, 0, 0, 63, 0]), Buffer.from([1, 2, 0xff, 0, 3, 0xff, 0xd0, 4, 0xff, 0xd9])]);
 };
 
-async function run(gemini, fn, photoLimits) {
-  const server = (await createApp({ db: openDb(':memory:'), gemini, photoLimits: { perMinute: 100, ...photoLimits } })).listen(0);
+async function run(gemini, fn, photoLimits, options) {
+  const server = (await createApp({ db: openDb(':memory:'), gemini, photoLimits: { perMinute: 100, perMinuteForAll: 100, ...photoLimits }, ...options })).listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   const call = async (path, init) => {
     const res = await fetch(`http://127.0.0.1:${server.address().port}${path}`, init);
@@ -116,6 +116,14 @@ test('too many tries are slowed down', () => run(createFakeGemini(), async ({ ph
   assert.deepEqual(codes, [422, 422, 429]);
 }, { perMinute: 2 }));
 
+test('behind a proxy each visitor has their own limit, and there is one for everyone', async () => {
+  const from = (address) => ({ 'X-Fake-Reply': 'notbill', 'X-Forwarded-For': address });
+  const codes = async (photo, addresses) => { const all = []; for (const a of addresses) all.push((await photo(jpeg(), from(a))).status); return all; };
+  await run(createFakeGemini(), async ({ photo }) => assert.deepEqual(await codes(photo, ['1.1.1.1', '1.1.1.1', '2.2.2.2']), [422, 429, 422]), { perMinute: 1 }, { behindProxy: true });
+  await run(createFakeGemini(), async ({ photo }) => assert.deepEqual(await codes(photo, ['1.1.1.1', '2.2.2.2', '3.3.3.3']), [422, 422, 429]), { perMinuteForAll: 2 }, { behindProxy: true });
+  await run(createFakeGemini(), async ({ photo }) => assert.deepEqual(await codes(photo, ['1.1.1.1', '2.2.2.2']), [422, 429]), { perMinute: 1 }, { behindProxy: false });
+});
+
 test('explanations refuse bad input', () => run(null, async ({ explain }) => {
   for (const data of [{}, { numbers: sample }, { numbers: sample, language: 'fr' }, { numbers: [], language: 'en' }, { numbers: {}, language: 'en' },
     { numbers: { units: '201' }, language: 'en' }, { numbers: { units: 5, energy: -1 }, language: 'en' }, { numbers: { billMonth: '2026-13' }, language: 'en' }]) {
@@ -165,6 +173,19 @@ test('number words are found in many spellings, and plain sentences are left alo
     ur: ['اکیس یونٹ', 'بیالیس یونٹ', 'پینسٹھ یونٹ', 'ننانوے یونٹ', 'چوراسی یونٹ', 'صفر ہے', 'ایک یونٹ', 'اسی یونٹ', 'بيس یونٹ', 'روپے زیادہ', '٪ زیادہ'],
   };
   for (const [language, texts] of Object.entries(amounts)) for (const text of texts) assert.equal(mentionsAmount(text, language), true, text);
+  // Every number from 0 to 100, except 1, which also means "a".
+  const urdu = `صفر دو تین چار پانچ چھ سات آٹھ نو دس گیارہ بارہ تیرہ چودہ پندرہ سولہ سترہ اٹھارہ انیس بیس اکیس بائیس تئیس چوبیس پچیس چھبیس ستائیس اٹھائیس انتیس تیس
+    اکتیس بتیس تینتیس چونتیس پینتیس چھتیس سینتیس اڑتیس انتالیس چالیس اکتالیس بیالیس تینتالیس چوالیس پینتالیس چھیالیس سینتالیس اڑتالیس انچاس پچاس اکاون باون ترپن چون پچپن
+    چھپن ستاون اٹھاون انسٹھ ساٹھ اکسٹھ باسٹھ ترسٹھ چونسٹھ پینسٹھ چھیاسٹھ سڑسٹھ اڑسٹھ انہتر ستر اکہتر بہتر تہتر چوہتر پچہتر چھہتر ستتر اٹھتر اناسی اسی اکیاسی بیاسی تراسی
+    چوراسی پچاسی چھیاسی ستاسی اٹھاسی نواسی نوے اکانوے بانوے ترانوے چورانوے پچانوے چھیانوے ستانوے اٹھانوے ننانوے سو`.split(/\s+/);
+  const roman = `sifar do teen char paanch chhe saat aath nau das gyarah barah terah chaudah pandrah solah satrah atharah unnees bees ikkees baees teis chaubees pachees chhabbees
+    sattaees athaees untees tees ikattees battees taintees chauntees paintees chhattees saintees artees untalees chalees iktalees bayalees taintalees chawalees paintalees chhiyalees
+    saintalees artalees unchas pachas ikyawan bawan tirpan chawwan pachpan chhappan sattawan athawan unsath saath iksath basath tirsath chausath painsath chhiyasath sarsath arsath
+    unhattar sattar ikhattar bahattar tihattar chauhattar pachhattar chhihattar satattar athattar unasi assi ikyasi bayasi tirasi chaurasi pachasi chhiyasi sattasi athasi nawasi
+    nabbay ikyanway banway tiranway chauranway pachanway chhiyanway sattanway athanway ninyanway sau`.split(/\s+/);
+  assert.deepEqual([urdu.length, roman.length], [100, 100]);
+  assert.deepEqual(urdu.filter((word) => !mentionsAmount(`${word} یونٹ`, 'ur')), []);
+  assert.deepEqual(roman.filter((word) => !mentionsAmount(`${word} unit`, 'roman')), []);
   for (const [language, text] of [['en', 'This pays for the electricity you used, so do save some.'], ['roman', 'Yeh ek sarkari tax hai jo bijli ke istemal par lagta hai.'], ['ur', 'یہ ایک سرکاری ٹیکس ہے جو بجلی کے استعمال پر لگتا ہے۔']]) assert.equal(mentionsAmount(text, language), false, text);
   const ready = Object.keys(FIELDS).flatMap((field) => LANGUAGES.map((language) => [field, language])).filter(([field, language]) => mentionsAmount(readyText(field, language), language));
   assert.deepEqual(ready, [], 'Too strict for normal sentences');

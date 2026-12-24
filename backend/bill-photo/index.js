@@ -6,15 +6,15 @@ import { cleanNumbers, wrongFields } from '../../frontend/shared/bill-numbers.js
 
 const MAX_PIXELS = 25_000_000;
 
-/** Allows `max` requests a minute from one address. */
-function limitTo(max) {
+/** Allows `max` requests a minute from one address, or from everyone together if `address` always gives the same. */
+function limitTo(max, address = (req) => req.ip) {
   const seen = new Map();
   return (req, res, next) => {
     const now = Date.now();
     for (const [ip, times] of seen) if (times.at(-1) <= now - 60_000) seen.delete(ip);
-    const times = (seen.get(req.ip) ?? []).filter((t) => t > now - 60_000);
+    const times = (seen.get(address(req)) ?? []).filter((t) => t > now - 60_000);
     if (times.length >= max) throw new ApiError(429, 'TOO_MANY', 'Too many tries. Please wait a minute.');
-    seen.set(req.ip, [...times, now]);
+    seen.set(address(req), [...times, now]);
     next();
   };
 }
@@ -27,7 +27,7 @@ function within(ms, promise) {
 }
 
 /** `gemini` is null when there is no key: reading photos is off, and explanations use the ready-made text. */
-export function createBillPhotoRouter({ gemini, timeoutMs = 20_000, perMinute = 6 }) {
+export function createBillPhotoRouter({ gemini, timeoutMs = 20_000, perMinute = 6, perMinuteForAll = 30 }) {
   const router = express.Router();
 
   router.post('/bill-photo',
@@ -36,6 +36,7 @@ export function createBillPhotoRouter({ gemini, timeoutMs = 20_000, perMinute = 
       next();
     },
     limitTo(perMinute),
+    limitTo(perMinuteForAll, () => 'everyone'), // Protects the Gemini key if someone fakes many addresses.
     express.raw({ type: 'image/jpeg', limit: '5mb' }),
     async (req, res) => {
       if (!req.is('image/jpeg')) throw new ApiError(415, 'BAD_TYPE', 'Please send a JPEG photo.');

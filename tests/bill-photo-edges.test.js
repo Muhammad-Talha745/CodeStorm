@@ -58,6 +58,7 @@ test('explanations fall back for zero, compound number words and currency symbol
     ['en', 'Your tax is zero this month.'],
     ['ur', 'یہ بل صفر ہے۔'],
     ['ur', 'اس ماہ اکیس یونٹ استعمال ہوئے۔'],
+    ['ur', 'آپ نے ساٹھ یونٹ استعمال کیے۔'],
     ['roman', 'Is mahine ikkis unit istemal hue.'],
     ['en', 'Amount shown in ₹.'],
     ['en', 'This charge is in €.'],
