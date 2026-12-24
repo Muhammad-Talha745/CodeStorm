@@ -1,0 +1,33 @@
+section { margin-block-end: 2rem; }
+.bill-item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.bill-item-head h3 { font-size: 1.1rem; margin: 0; }
+.bill-item-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin-top: 0.5rem; }
+.bill-item-fields .field { margin: 0; font-size: 0.9rem; align-content: end; }
+.bill-item-fields input { font-size: 1.1rem; }
+input[aria-invalid="true"] { border-color: var(--danger) !important; background: var(--danger-wall) !important; }
+.bill-remove { border: 0; background: none; color: var(--danger); font: inherit; text-decoration: underline; min-height: 44px; padding: 0; cursor: pointer; }
+.bill-add { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; align-items: end; margin-bottom: 0.75rem; }
+.bill-add .field { margin: 0; }
+
+.bill-result { position: sticky; bottom: 0; margin-inline: -1rem; padding: 0.75rem 1rem; background: var(--enamel-dark); color: #fff; }
+.bill-result p { margin: 0; }
+.bill-total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 1rem; }
+.bill-total strong { font-size: 1.9rem; line-height: 1.2; letter-spacing: -0.02em; }
+
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+:is(th, td) { padding: 0.5rem 0; border-bottom: 1px solid var(--line); text-align: start; font-weight: 400; vertical-align: top; }
+td { text-align: end; white-space: nowrap; padding-inline-start: 1rem; }
+tr:last-child :is(th, td) { border: 0; font-weight: 800; font-size: 1.15rem; }
+th small { display: block; color: var(--ink-soft); }
+
+.bill-about summary { min-height: 44px; padding: 0.5rem 0; font-weight: 700; cursor: pointer; }
+.bill-about ul { padding-inline-start: 1.25rem; }
+@media (min-width: 46rem) { .bill-result { margin-inline: 0; border-radius: 10px 10px 0 0; } }
+
+.bill-choices { border: 0; margin: 0 0 1rem; padding: 0; }
+.bill-choices legend { font-weight: 600; padding: 0; margin-bottom: 0.25rem; }
+.bill-choices label { display: flex; align-items: center; gap: 0.75rem; min-height: 48px; padding: 0.35rem 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.bill-choices input { width: 1.5rem; height: 1.5rem; flex: none; accent-color: var(--enamel); }
+
+.bill-slab { background: var(--panel); border: 1px solid var(--line); border-top: 8px solid var(--danger); padding: 1rem; }
+#slab-main { font-size: 1.15rem; font-weight: 700; }

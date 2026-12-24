@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bijli Buddy</title>
+  <meta name="description" content="A home energy helper for Karachi.">
+  <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/app.css">
+  <link rel="stylesheet" href="/home.css">
+  <script type="module" src="/shared/layout.js"></script>
+  <script type="module" src="/home-page.js"></script>
+</head>
+<body>
+  <main>
+    <h1 data-en="Know your bill before it comes" data-ur="بل آنے سے پہلے جان لیں" data-roman="Bill aane se pehle jaan lein">Know your bill before it comes</h1>
+    <p data-en="For K-Electric homes in Karachi. No account needed." data-ur="کراچی میں کے الیکٹرک کے گھروں کے لیے۔ اکاؤنٹ کی ضرورت نہیں۔" data-roman="Karachi mein K-Electric ke gharon ke liye. Account ki zaroorat nahi.">For K-Electric homes in Karachi. No account needed.</p>
+    <p><a class="btn" href="/bill/" data-en="Estimate your bill" data-ur="بل کا اندازہ لگائیں" data-roman="Bill ka andaza lagayein">Estimate your bill</a></p>
+
+    <section id="jump-section">
+      <h2 data-en="Why one unit matters" data-ur="ایک یونٹ کیوں اہم ہے" data-roman="Ek unit kyun ahem hai">Why one unit matters</h2>
+      <div id="jump"></div>
+      <p class="quiet" data-en="Estimates for a 2 kW connection. Time-of-use meters are not covered." data-ur="2 کلو واٹ کنکشن کا اندازہ۔ ٹائم آف یوز میٹر شامل نہیں۔" data-roman="2 kW connection ka andaza. Time-of-use meter shamil nahi.">Estimates for a 2 kW connection. Time-of-use meters are not covered.</p>
+    </section>
+
+    <section class="home-links">
+      <h2 data-en="Have a bill in your hand?" data-ur="بل ہاتھ میں ہے؟" data-roman="Bill haath mein hai?">Have a bill in your hand?</h2>
+      <a class="btn btn-secondary" href="/photo/" data-en="Understand your bill" data-ur="اپنا بل سمجھیں" data-roman="Apna bill samjhein">Understand your bill</a>
+    </section>
+
+    <section class="home-links">
+      <h2 data-en="Load-shedding times" data-ur="لوڈ شیڈنگ کے اوقات" data-roman="Load-shedding ke auqaat">Load-shedding times</h2>
+      <a class="btn btn-secondary" href="/schedule/" data-needs="scheduleEnabled" hidden data-en="Find your area" data-ur="اپنا علاقہ تلاش کریں" data-roman="Apna ilaqa talash karein">Find your area</a>
+      <p class="quiet" data-until="scheduleEnabled" data-en="Coming soon" data-ur="جلد آ رہا ہے" data-roman="Jald aa raha hai">Coming soon</p>
+    </section>
+  </main>
+</body>
+</html>

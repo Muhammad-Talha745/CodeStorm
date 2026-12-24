@@ -1,0 +1,16 @@
+{
+  "note": "A made-up bill for testing and the demo. Not a real customer. The amounts come from our own rates for 201 units, 2 kW, unprotected. sample-bill.svg shows the same numbers.",
+  "numbers": {
+    "units": 201,
+    "sanctionedLoadKw": 2,
+    "billMonth": "2026-12",
+    "energy": 6653.1,
+    "fixed": 700,
+    "fuel": 574.86,
+    "quarterly": 240.15,
+    "surcharge": 649.23,
+    "duty": 112.02,
+    "gst": 1607.29,
+    "total": 10536.65
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "name": "K-Electric residential, not time-of-use",
+  "checkedOn": "2026-12-24",
+  "ratesFrom": "2026-02-12",
+  "validFrom": "2026-12-01",
+  "validTo": "2027-02-28",
+  "classes": {
+    "lifeline": {
+      "wholeMonthAtOneRate": true,
+      "slabs": [
+        { "upTo": 50, "rate": 3.95, "fixedPerKw": 0 },
+        { "upTo": 100, "rate": 7.74, "fixedPerKw": 0 }
+      ],
+      "fuel": 0, "quarterly": 0, "surcharge": 0,
+      "minimumCharge": { "single": 75, "three": 150 }
+    },
+    "protected": {
+      "wholeMonthAtOneRate": false,
+      "slabs": [
+        { "upTo": 100, "rate": 10.54, "fixedPerKw": 200 },
+        { "upTo": 200, "rate": 13.01, "fixedPerKw": 300 }
+      ],
+      "fuel": 2.86, "quarterly": 1.1948, "surcharge": 0.43
+    },
+    "unprotected": {
+      "wholeMonthAtOneRate": true,
+      "slabs": [
+        { "upTo": 100, "rate": 22.44, "fixedPerKw": 275 },
+        { "upTo": 200, "rate": 28.91, "fixedPerKw": 300 },
+        { "upTo": 300, "rate": 33.10, "fixedPerKw": 350 },
+        { "upTo": 400, "rate": 36.46, "fixedPerKw": 400 },
+        { "upTo": 500, "rate": 38.95, "fixedPerKw": 500 },
+        { "upTo": 600, "rate": 40.22, "fixedPerKw": 675 },
+        { "upTo": 700, "rate": 41.85, "fixedPerKw": 675 },
+        { "upTo": null, "rate": 47.20, "fixedPerKw": 675 }
+      ],
+      "fuel": 2.86, "quarterly": 1.1948, "surcharge": 3.23
+    }
+  },
+  "lifelineMaxKw": 1,
+  "duty": { "rate": 0.015, "freeUpToUnits": 20 },
+  "gst": 0.18,
+  "sources": [
+    { "for": "Rates, fixed charges, slab benefit and minimum charge", "name": "S.R.O. 279(I)/2026, Annex B-1 and Annex C (K-Electric Consumers)", "url": "https://ke.com.pk/wp-content/uploads/2026/02/SRO-279I-dated-Feb-12-2026-2.pdf" },
+    { "for": "Fuel adjustment, bills of December 2026 to February 2027", "name": "S.R.O. 2353(I)/2026", "url": "https://ke.com.pk/wp-content/uploads/2026/12/SRO2353I2026-FFCA-XWDISCOs-Oct-2026-to-Dec-2026-Dated-08-12-2026.pdf" },
+    { "for": "Quarterly adjustment, bills of December 2026 to February 2027", "name": "S.R.O. 2356(I)/2026", "url": "https://ke.com.pk/wp-content/uploads/2026/12/SRO-2356I-2026-Dated-09-12-2026.pdf" },
+    { "for": "Surcharge, GST and the 20 units free of duty", "name": "K-Electric tariff calculator", "url": "https://ke.com.pk/wp-content/uploads/tariff_calculator/tariff_calculator.php" },
+    { "for": "Electricity duty rate", "name": "K-Electric tariff structure page", "url": "https://ke.com.pk/tariff-structure/" }
+  ]
+}

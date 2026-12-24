@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500" font-family="Arial, sans-serif" font-size="32" fill="#10302d">
+  <rect width="1000" height="1500" fill="#fff"/>
+  <rect width="1000" height="150" fill="#10302d"/>
+  <text x="70" y="72" font-size="46" font-weight="700" fill="#fff">SAMPLE electricity bill</text>
+  <text x="70" y="120" font-size="28" fill="#fff">Made up for Bijli Buddy. Not a real bill.</text>
+  <rect x="50" y="190" width="900" height="330" fill="#e6efec"/>
+  <text x="70" y="250">Name: Sample Person</text>
+  <text x="70" y="315">Address: House 0, Example Street, Karachi</text>
+  <text x="70" y="380">Account number: 0000000000000</text>
+  <text x="70" y="445">Meter number: SAMPLE-000</text>
+  <text x="70" y="500" font-size="24">Practise covering these four lines.</text>
+  <text x="70" y="630">Units consumed (kWh)</text><text x="930" y="630" text-anchor="end">201</text>
+  <path d="M70 652H930" stroke="#b9ccc7" stroke-width="2"/>
+  <text x="70" y="700">Sanctioned load (kW)</text><text x="930" y="700" text-anchor="end">2</text>
+  <path d="M70 722H930" stroke="#b9ccc7" stroke-width="2"/>
+  <text x="70" y="770">Billing month</text><text x="930" y="770" text-anchor="end">December 2026</text>
+  <path d="M70 792H930" stroke="#b9ccc7" stroke-width="2"/>
+  <text x="70" y="840">Electricity charges</text><text x="930" y="840" text-anchor="end">6,653.10</text>
+  <path d="M70 862H930" stroke="#b9ccc7" stroke-width="2"/>
+  <text x="70" y="910">Fixed charges</text><text x="930" y="910" text-anchor="end">700.00</text>
+  <path d="M70 932H930" stroke="#b9ccc7" stroke-width="2"/>
+  <text x="70" y="980">Fuel charges adjustment (FCA)</text><text x="930" y="980" text-anchor="end">574.86</text>
+  <path d="M70 1002H930" stroke="#b9ccc7" stroke-width="2"/>
+  <text x="70" y="1050">Quarterly adjustment (QTA)</text><text x="930" y="1050" text-anchor="end">240.15</text>
+  <path d="M70 1072H930" stroke="#b9ccc7" stroke-width="2"/>
+  <text x="70" y="1120">Surcharge</text><text x="930" y="1120" text-anchor="end">649.23</text>
+  <path d="M70 1142H930" stroke="#b9ccc7" stroke-width="2"/>
+  <text x="70" y="1190">Electricity duty</text><text x="930" y="1190" text-anchor="end">112.02</text>
+  <path d="M70 1212H930" stroke="#b9ccc7" stroke-width="2"/>
+  <text x="70" y="1260">General sales tax (GST)</text><text x="930" y="1260" text-anchor="end">1,607.29</text>
+  <path d="M70 1282H930" stroke="#b9ccc7" stroke-width="2"/>
+  <rect x="50" y="1310" width="900" height="90" fill="#ffbe2e"/>
+  <text x="70" y="1368" font-size="38" font-weight="700">Total for this month (Rs)</text><text x="930" y="1368" font-size="38" font-weight="700" text-anchor="end">10,536.65</text>
+  <text x="500" y="1460" text-anchor="middle" font-size="28">SAMPLE. Do not pay.</text>
+</svg>
