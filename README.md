@@ -28,7 +28,7 @@ Open http://localhost:3000. Run the tests with `npm test`.
 
 - [x] Basic app
 - [x] Bill estimate from home appliances
-- [ ] Savings list and slab warning
+- [x] Savings list and slab warning
 - [ ] Load-shedding schedule with reminders
 - [ ] Bill photo explained by Gemini (optional; the app works without it)
 

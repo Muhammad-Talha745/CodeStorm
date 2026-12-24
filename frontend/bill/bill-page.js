@@ -1,6 +1,8 @@
 import { calculateBill, homeUnits, isOutOfDate, itemUnits, karachiToday, roundUnits, rupees } from '/shared/bill.js';
 import { emptyHome, isValid, loadHome, saveHome } from '/shared/home.js';
 import { onLangChange, pick } from '/shared/lang.js';
+import { slabWarning } from '/shared/savings.js';
+import { bdi, el, slabLine, tipLine } from '/shared/slab-text.js';
 
 const T = {
   watts: { en: 'Watts (typical)', ur: 'واٹ (اندازاً)', roman: 'Watts (andazan)' },
@@ -59,12 +61,6 @@ const T = {
 };
 
 const $ = (id) => document.getElementById(id);
-const el = (tag, props = {}, ...children) => {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-};
-const bdi = (text) => el('bdi', { dir: 'ltr', textContent: text });
 const tidy = (number) => Number(number.toFixed(1)).toLocaleString('en-US');
 
 const getJson = async (url) => {
@@ -155,6 +151,7 @@ function start(tariff, { appliances, sample }) {
 
     const message = drafts.size > 0 ? T.fix : home.items.length === 0 ? T.empty : null;
     $('breakdown').hidden = Boolean(message);
+    $('slab').hidden = Boolean(message);
     if (message) {
       const fields = new Set([...drafts.values()].flatMap(Object.keys));
       $('result').replaceChildren(el('p', { textContent: pick(message) }),
@@ -168,6 +165,13 @@ function start(tariff, { appliances, sample }) {
       el('p', { textContent: pick(T.estimate).replace('{days}', home.days) }),
       el('p', { className: 'bill-total' }, el('strong', {}, bdi(rupees(bill.total))), el('span', {}, bdi(units.toLocaleString('en-US')), ` ${pick(T.units)}`)));
     renderBreakdown(bill);
+    renderSlab();
+  }
+
+  function renderSlab() {
+    const { kind, limit, status, index } = slabWarning(home, appliances, tariff);
+    $('slab-main').replaceChildren(...slabLine(kind, status));
+    $('slab-tip').replaceChildren(...(index === -1 ? [] : tipLine(home, index, limit, pick(byId.get(home.items[index].id)), tariff)));
   }
 
   function renderBreakdown({ units, className, slab, lines, total }) {

@@ -9,7 +9,7 @@ CodeStorm Karachi, Task 5: "a home energy helper that saves time and money." Thi
 |---|---|---|---|
 | 1 | Basic app, README, pushed early | `npm install` and `npm start` work; the teammate can start | Claude | (done)
 | 2 | Bill estimate | Appliances give units and a full bill, line by line | Claude | (done, both approved)
-| 3 | Savings and slab warning | Changes ranked in rupees; warning shows the next and previous slab | Claude |
+| 3 | Savings and slab warning | Changes ranked in rupees; warning shows the next and previous slab | Claude (in review) |
 | 4 | Online with https | Opens on a phone (the human chooses the host) | Claude |
 | 5 | Join the schedule | Areas, times and reminders work inside the app | Teammate, then Claude |
 | 6 | Bill photo (bonus) | Numbers are shown, corrected, then explained | Claude |

@@ -28,3 +28,6 @@ th small { display: block; color: var(--ink-soft); }
 .bill-choices legend { font-weight: 600; padding: 0; margin-bottom: 0.25rem; }
 .bill-choices label { display: flex; align-items: center; gap: 0.75rem; min-height: 48px; padding: 0.35rem 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .bill-choices input { width: 1.5rem; height: 1.5rem; flex: none; accent-color: var(--enamel); }
+
+.bill-slab { background: var(--panel); border: 1px solid var(--line); border-top: 8px solid var(--danger); padding: 1rem; }
+#slab-main { font-size: 1.15rem; font-weight: 700; }

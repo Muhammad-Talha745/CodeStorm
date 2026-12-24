@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Save on your bill | Bijli Buddy</title>
+  <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/app.css">
+  <link rel="stylesheet" href="/savings/savings.css">
+  <script type="module" src="/shared/layout.js"></script>
+  <script type="module" src="/savings/savings-page.js"></script>
+</head>
+<body>
+  <main>
+    <h1 data-en="Save on your bill" data-ur="بل میں بچت کریں" data-roman="Bill mein bachat karein">Save on your bill</h1>
+    <noscript><p class="error">This page needs JavaScript.</p></noscript>
+    <p id="load-error" class="error" role="alert" hidden data-en="The rates did not load. Check your internet and open this page again." data-ur="ریٹ لوڈ نہیں ہوئے۔ انٹرنیٹ دیکھیں اور صفحہ دوبارہ کھولیں۔" data-roman="Rates load nahi hue. Internet dekhein aur page dobara kholein.">The rates did not load. Check your internet and open this page again.</p>
+
+    <div id="empty" hidden>
+      <p data-en="First add the appliances in your home. Then we can show what saves the most." data-ur="پہلے اپنے گھر کے آلات شامل کریں۔ پھر ہم بتائیں گے کہ سب سے زیادہ بچت کس سے ہوگی۔" data-roman="Pehle apne ghar ke appliances shamil karein. Phir hum batayenge ke sab se zyada bachat kis se hogi.">First add the appliances in your home. Then we can show what saves the most.</p>
+      <a class="btn" href="/bill/" data-en="Add appliances" data-ur="آلات شامل کریں" data-roman="Appliances shamil karein">Add appliances</a>
+    </div>
+
+    <div id="page" hidden>
+      <p id="out-of-date" class="error" hidden data-en="These rates are out of date. Your real bill may be quite different." data-ur="یہ ریٹ پرانے ہو چکے ہیں۔ اصل بل کافی مختلف ہو سکتا ہے۔" data-roman="Yeh rates purane ho chuke hain. Asal bill kaafi mukhtalif ho sakta hai.">These rates are out of date. Your real bill may be quite different.</p>
+      <p id="sample-note" class="notice" hidden><span class="tag-sample" data-en="Sample" data-ur="نمونہ" data-roman="Sample">Sample</span> <span data-en="These numbers are for a made-up home." data-ur="یہ نمبر ایک فرضی گھر کے ہیں۔" data-roman="Yeh numbers ek farzi ghar ke hain.">These numbers are for a made-up home.</span></p>
+      <p id="now" class="save-now"></p>
+      <p id="unsure-note" class="notice" hidden data-en="You were not sure about your past units, so these sums use the higher, unprotected rates." data-ur="آپ کو پچھلے یونٹ کا یقین نہیں تھا، اس لیے یہ حساب زیادہ والے، ان پروٹیکٹڈ ریٹ پر ہے۔" data-roman="Aap ko pichlay units ka yaqeen nahi tha, is liye yeh hisaab zyada walay, unprotected rate par hai.">You were not sure about your past units, so these sums use the higher, unprotected rates.</p>
+      <p><a href="/bill/" data-en="Change my home" data-ur="میرا گھر بدلیں" data-roman="Mera ghar badlein">Change my home</a></p>
+
+      <section class="save-slab" aria-labelledby="slab-title">
+        <h2 id="slab-title" data-en="Your next rate step" data-ur="ریٹ کا اگلا درجہ" data-roman="Rate ka agla darja">Your next rate step</h2>
+        <div id="scale" class="save-scale" aria-hidden="true"></div>
+        <p id="slab-main" class="save-main"></p>
+        <div id="tip-box">
+          <label class="field">
+            <span data-en="Try using this less" data-ur="اسے کم چلا کر دیکھیں" data-roman="Isay kam chala kar dekhein">Try using this less</span>
+            <select id="tip-choice"></select>
+          </label>
+          <p id="tip" class="save-tip" aria-live="polite"></p>
+        </div>
+        <p id="protected-note" hidden data-en="Staying at 200 units or less every month also keeps your protected rates. One real month over 200 takes them away for the next 6 months." data-ur="ہر ماہ 200 یونٹ یا کم رکھنے سے پروٹیکٹڈ ریٹ بھی قائم رہتا ہے۔ اصل میں ایک مہینہ 200 سے اوپر جائے تو یہ ریٹ اگلے 6 مہینے نہیں ملتا۔" data-roman="Har mah 200 units ya kam rakhne se protected rate bhi qaim rehta hai. Asal mein ek mahina 200 se upar jaye to yeh rate aglay 6 mahine nahi milta.">Staying at 200 units or less every month also keeps your protected rates. One real month over 200 takes them away for the next 6 months.</p>
+        <p id="slab-other" class="quiet" hidden></p>
+      </section>
+
+      <section aria-labelledby="ideas-title">
+        <h2 id="ideas-title" data-en="What saves the most" data-ur="سب سے زیادہ بچت" data-roman="Sab se zyada bachat">What saves the most</h2>
+        <p id="no-ideas" hidden data-en="We found no change that lowers this estimate." data-ur="ہمیں ایسی کوئی تبدیلی نہیں ملی جس سے یہ اندازہ کم ہو۔" data-roman="Humein aisi koi tabdeeli nahi mili jis se yeh andaza kam ho.">We found no change that lowers this estimate.</p>
+        <ol id="ideas" class="save-ideas"></ol>
+        <p id="ideas-note" class="quiet" data-en="All savings are estimates. Each one is worked out on its own, so do not add them together. The price of buying a new appliance is not included. Time-of-use meters are not covered." data-ur="تمام بچتیں اندازہ ہیں۔ ہر ایک کا حساب الگ ہے، انہیں آپس میں جمع نہ کریں۔ نیا آلہ خریدنے کی قیمت شامل نہیں۔ ٹائم آف یوز میٹر شامل نہیں۔" data-roman="Tamam bachatein andaza hain. Har ek ka hisaab alag hai, inhein aapas mein jama na karein. Naya appliance kharidne ki qeemat shamil nahi. Time-of-use meter shamil nahi.">All savings are estimates. Each one is worked out on its own, so do not add them together. The price of buying a new appliance is not included. Time-of-use meters are not covered.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

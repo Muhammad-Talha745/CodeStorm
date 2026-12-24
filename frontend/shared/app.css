@@ -31,6 +31,7 @@ h2 { font-size: 1.25rem; line-height: 1.25; margin: 0 0 0.5rem; }
 html[lang="ur"] :is(h1, h2) { line-height: 1.8; letter-spacing: 0; }
 p { margin: 0 0 0.75rem; max-width: 60ch; }
 a { color: var(--enamel); }
+bdi { white-space: nowrap; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--bulb); }
 
 .site-header { background: var(--enamel); color: #fff; }
