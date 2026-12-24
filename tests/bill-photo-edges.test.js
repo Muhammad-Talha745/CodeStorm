@@ -53,6 +53,28 @@ test('explanations reject spelled-out amounts in each supported language', () =>
   assert.deepEqual(examples.map(([lang, text]) => checkedText(text, lang)), [null, null, null]);
 });
 
+test('explanations fall back for zero, compound number words and currency symbols', async t => {
+  const cases = [
+    ['en', 'Your tax is zero this month.'],
+    ['ur', 'یہ بل صفر ہے۔'],
+    ['ur', 'اس ماہ اکیس یونٹ استعمال ہوئے۔'],
+    ['roman', 'Is mahine ikkis unit istemal hue.'],
+    ['en', 'Amount shown in ₹.'],
+    ['en', 'This charge is in €.'],
+  ];
+  let reply;
+  const post = await fakeApi(t, { explain: async () => ({ units: reply }) });
+  const accepted = [];
+  for (const [language, text] of cases) {
+    reply = text;
+    const response = await post('bill-explain', JSON.stringify({ numbers: { units: 201 }, language }), 'application/json');
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    if (body.source !== 'builtin' || body.lines[0].text === text) accepted.push(text);
+  }
+  assert.deepEqual(accepted, []);
+});
+
 test('the explanation quota stops the nineteenth request before calling the provider', async t => {
   let calls = 0;
   const post = await fakeApi(t, { explain: async () => { calls++; return {}; } });

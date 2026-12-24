@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
 import { createApp } from '../backend/app.js';
+import { mentionsAmount } from '../backend/bill-photo/amount-words.js';
 import { checkedText, factsAbout, LANGUAGES, readyText } from '../backend/bill-photo/explain.js';
 import { createFakeGemini } from '../backend/bill-photo/fake.js';
 import { createGemini } from '../backend/bill-photo/gemini.js';
@@ -157,6 +158,18 @@ test('text with a number or in the wrong script is thrown away', () => {
   for (const field of Object.keys(FIELDS)) for (const language of LANGUAGES) assert.doesNotMatch(readyText(field, language), /\p{N}/u);
 });
 
+test('number words are found in many spellings, and plain sentences are left alone', () => {
+  const amounts = {
+    en: ['It is zero now.', 'Costs Twenty-five more.', 'Pay ₹ now', 'Pay € now', 'About PKR many'],
+    roman: ['ikkis unit', 'ikees unit', 'bayalis unit', 'paintalees unit', 'pachattar unit', 'ninanway unit', 'chausath unit', 'teen sau', 'ek unit', 'twenty unit', 'Rupaye zyada'],
+    ur: ['اکیس یونٹ', 'بیالیس یونٹ', 'پینسٹھ یونٹ', 'ننانوے یونٹ', 'چوراسی یونٹ', 'صفر ہے', 'ایک یونٹ', 'اسی یونٹ', 'بيس یونٹ', 'روپے زیادہ', '٪ زیادہ'],
+  };
+  for (const [language, texts] of Object.entries(amounts)) for (const text of texts) assert.equal(mentionsAmount(text, language), true, text);
+  for (const [language, text] of [['en', 'This pays for the electricity you used, so do save some.'], ['roman', 'Yeh ek sarkari tax hai jo bijli ke istemal par lagta hai.'], ['ur', 'یہ ایک سرکاری ٹیکس ہے جو بجلی کے استعمال پر لگتا ہے۔']]) assert.equal(mentionsAmount(text, language), false, text);
+  const ready = Object.keys(FIELDS).flatMap((field) => LANGUAGES.map((language) => [field, language])).filter(([field, language]) => mentionsAmount(readyText(field, language), language));
+  assert.deepEqual(ready, [], 'Too strict for normal sentences');
+});
+
 test('the real client sends what Google documents, once, and reads its answer', async () => {
   const seen = [];
   let status = 200;
@@ -214,7 +227,7 @@ test('helpers handle odd input', () => {
 test('our own sums on a bill: total check and just over a slab', () => {
   const tariff = JSON.parse(readFileSync(new URL('../frontend/data/tariff.json', import.meta.url)));
   assert.equal(compareTotal(sample).match, 'exact');
-  assert.equal(compareTotal({ ...sample, total: sample.total + 4 }).match, 'close');
+  for (const more of [0.01, 0.25, 4]) assert.equal(compareTotal({ ...sample, total: sample.total + more }).match, 'close', String(more));
   assert.equal(compareTotal({ ...sample, total: 12000 }).match, 'off');
   assert.equal(compareTotal({ ...sample, gst: null }), null);
   assert.deepEqual(justOverSlab(201, tariff), { over: 1, limit: 200 });
