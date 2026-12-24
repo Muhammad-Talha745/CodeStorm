@@ -13,7 +13,7 @@
 
   .schedule-search-panel {
     position: sticky;
-    top: 1.5rem;
+    top: 5.5rem;
   }
 }
 
@@ -59,10 +59,10 @@
   flex-direction: column;
   gap: 0.15rem;
   min-height: 54px;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--canvas);
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #eeeeee;
+  border-radius: 13px;
+  background: var(--surface-subtle);
   color: var(--ink);
   font: inherit;
   cursor: pointer;
@@ -71,18 +71,23 @@
 
 .schedule-area-btn:hover,
 .schedule-area-btn:focus-visible {
-  border-color: var(--border-strong);
-  background: var(--surface);
+  border-color: var(--ke-amber);
+  background: var(--surface-warm);
 }
 
 .schedule-area-btn[aria-pressed="true"] {
-  border-color: var(--navy);
-  background: var(--navy);
-  color: #fff;
+  border-color: var(--ke-orange);
+  background: var(--surface-warm);
+  color: var(--ink);
+  box-shadow: inset 4px 0 0 var(--ke-orange);
+}
+
+html[dir="rtl"] .schedule-area-btn[aria-pressed="true"] {
+  box-shadow: inset -4px 0 0 var(--ke-orange);
 }
 
 .schedule-area-btn[aria-pressed="true"] .schedule-area-grid {
-  color: #cbd5e1;
+  color: var(--ke-red);
 }
 
 .schedule-area-name {
@@ -96,21 +101,21 @@
   font-weight: 500;
 }
 
-/* Dark Navy Countdown Hero Card */
+/* Signature KE Gradient Countdown Hero Card */
 .schedule-countdown {
-  background: var(--navy);
+  background: var(--ke-grad);
   color: #fff;
-  border: 1px solid #1e293b;
-  border-radius: var(--radius-md);
-  padding: 1.35rem;
-  margin-bottom: 1rem;
+  border-radius: 28px;
+  padding: 1.5rem 1.65rem;
+  margin-bottom: 1.15rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  box-shadow: 0 14px 32px rgba(239, 65, 35, 0.22);
 }
 
 .schedule-countdown-active {
-  border-color: var(--amber);
+  background: linear-gradient(100deg, #b91c1c 0%, #ef4123 100%);
 }
 
 .schedule-countdown-top {
@@ -128,7 +133,7 @@
 
 .schedule-selected-name {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   color: #fff;
 }
 
@@ -136,26 +141,26 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  background: rgba(255, 255, 255, 0.08);
-  color: #cbd5e1;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 999px;
-  padding: 0.15rem 0.65rem;
+  padding: 0.18rem 0.7rem;
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .schedule-countdown-label {
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.8rem;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #94a3b8;
+  color: rgba(255, 255, 255, 0.88);
   margin-bottom: 0.25rem;
 }
 
 .schedule-countdown-active .schedule-countdown-label {
-  color: #fcd34d;
+  color: #fef08a;
 }
 
 html[lang="ur"] .schedule-countdown-label {
@@ -164,16 +169,16 @@ html[lang="ur"] .schedule-countdown-label {
 }
 
 .schedule-countdown-time {
-  font-size: clamp(1.9rem, 4.5vw, 2.55rem);
-  font-weight: 700;
+  font-size: clamp(2rem, 4.5vw, 2.7rem);
+  font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.03em;
-  color: var(--amber-bright);
+  color: #fff;
   margin-bottom: 0.35rem;
 }
 
 .schedule-countdown-active .schedule-countdown-time {
-  color: #fca5a5;
+  color: #fff;
 }
 
 html[lang="ur"] .schedule-countdown-time {
@@ -182,8 +187,9 @@ html[lang="ur"] .schedule-countdown-time {
 }
 
 .schedule-countdown-detail {
-  color: #e2e8f0;
-  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 0.94rem;
+  font-weight: 600;
   margin: 0;
 }
 
@@ -206,15 +212,15 @@ html[lang="ur"] .schedule-countdown-time {
 }
 
 .schedule-today-list > li {
-  padding: 0.7rem 0.85rem;
+  padding: 0.75rem 0.9rem;
   margin-bottom: 0.5rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--canvas);
+  border: 1px solid #eeeeee;
+  border-radius: 14px;
+  background: var(--surface-subtle);
 }
 
 .schedule-today-list > li:last-child {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid #eeeeee;
   margin-bottom: 0;
 }
 

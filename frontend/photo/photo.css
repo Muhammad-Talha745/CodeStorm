@@ -183,24 +183,24 @@ input[aria-invalid="true"] {
 }
 
 .photo-lang-tabs button[aria-pressed="true"] {
-  background: var(--navy);
+  background: var(--ke-orange);
   color: #fff;
 }
 
 /* Horizontal Stacked Electricity vs Taxes Bar */
 .photo-split-card {
-  background: var(--canvas);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 1rem;
+  background: var(--surface-warm);
+  border: 1px solid var(--amber-border);
+  border-radius: 16px;
+  padding: 1rem 1.15rem;
   margin-bottom: 1rem;
 }
 
 .photo-split-title {
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--ink-secondary);
-  margin-bottom: 0.55rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.6rem;
 }
 
 .photo-split-bar {
@@ -208,16 +208,16 @@ input[aria-invalid="true"] {
   height: 14px;
   border-radius: 999px;
   overflow: hidden;
-  background: var(--border);
+  background: #ececec;
   margin-bottom: 0.65rem;
 }
 
 .photo-split-elec {
-  background: var(--navy);
+  background: var(--ke-grad);
 }
 
 .photo-split-tax {
-  background: var(--amber-bright);
+  background: var(--ink);
 }
 
 .photo-split-legend {
@@ -264,15 +264,15 @@ input[aria-invalid="true"] {
 }
 
 .photo-lines > li {
-  background: var(--canvas);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 0.85rem 1rem;
+  background: var(--surface-subtle);
+  border: 1px solid #eeeeee;
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
   margin-bottom: 0.6rem;
 }
 
 .photo-lines > li:last-child {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid #eeeeee;
   margin-bottom: 0;
 }
 

@@ -1,10 +1,9 @@
 .save-hero {
-  background: var(--navy);
+  background: var(--ke-grad);
   color: #fff;
-  border: 1px solid #1e293b;
-  border-radius: var(--radius-md);
-  padding: 1.25rem;
-  margin-bottom: 1.15rem;
+  border-radius: 28px;
+  padding: 1.45rem 1.6rem;
+  margin-bottom: 1.25rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -19,11 +18,11 @@
 }
 
 .save-hero-label {
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.76rem;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #94a3b8;
+  color: rgba(255, 255, 255, 0.85);
 }
 
 html[lang="ur"] .save-hero-label {
@@ -32,29 +31,35 @@ html[lang="ur"] .save-hero-label {
 }
 
 .save-now {
-  font-size: 1.02rem;
+  font-size: 1.05rem;
   margin: 0;
-  color: #e2e8f0;
+  color: #fff;
 }
 
 .save-now strong {
-  font-size: 1.45rem;
+  font-size: 1.55rem;
   color: #fff;
 }
 
 .save-hero-sim {
+  background: #fff;
+  color: var(--ink);
+  border-radius: 18px;
+  padding: 0.85rem 1.15rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.9rem 1.25rem;
-  padding-inline-start: 1.25rem;
-  border-inline-start: 1px solid rgba(255, 255, 255, 0.14);
+  gap: 0.75rem 1.15rem;
+}
+
+.save-hero-sim .save-hero-label {
+  color: var(--ink-muted);
 }
 
 .save-sim-total {
-  font-size: 1.55rem;
-  font-weight: 700;
-  color: var(--emerald-bright);
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--emerald);
   letter-spacing: -0.02em;
 }
 
@@ -132,8 +137,8 @@ html[lang="ur"] .save-hero-label {
 .save-scale-fill {
   display: block;
   height: 100%;
-  background: var(--navy);
-  border-inline-end: 4px solid var(--amber-bright);
+  background: var(--ke-grad);
+  border-inline-end: 4px solid #fff;
   box-sizing: content-box;
   max-width: calc(100% - 4px);
 }
@@ -150,13 +155,13 @@ html[lang="ur"] .save-hero-label {
 .save-ideas li {
   counter-increment: rank;
   display: grid;
-  grid-template-columns: 2rem 1fr;
+  grid-template-columns: 2.1rem 1fr;
   gap: 0.75rem;
   align-items: start;
-  background: var(--canvas);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 0.95rem 1rem;
+  background: var(--surface-subtle);
+  border: 1px solid #eeeeee;
+  border-radius: 16px;
+  padding: 1rem;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
@@ -167,17 +172,17 @@ html[lang="ur"] .save-hero-label {
 
 .save-ideas li::before {
   content: counter(rank);
-  width: 1.9rem;
-  height: 1.9rem;
-  border-radius: 8px;
-  background: var(--navy);
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--ke-amber);
   color: #fff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-weight: 700;
+  font-size: 0.84rem;
+  font-weight: 800;
 }
 
 .save-idea-head {
