@@ -58,3 +58,9 @@ bdi { white-space: nowrap; }
 .quiet { color: var(--ink-soft); }
 
 @media (min-width: 40rem) { h1 { font-size: 2.5rem; } main { padding-top: 2rem; } }
+
+/* All five menu links fit on one line on a phone. On the narrowest phones they go onto two lines, never off the screen. */
+@media (max-width: 30rem) {
+  .site-nav { flex-wrap: wrap; justify-content: space-between; }
+  .site-nav a { font-size: 0.9rem; padding-inline: 0.3rem; }
+}

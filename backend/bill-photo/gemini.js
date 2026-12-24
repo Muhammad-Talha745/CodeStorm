@@ -1,9 +1,12 @@
 // The only file that talks to Google. Never log the photo, the numbers or a reply here.
 import { GoogleGenAI } from '@google/genai';
+import { readyText } from './explain.js';
 import { FIELDS } from '../../frontend/shared/bill-numbers.js';
 
-const MODEL = 'gemini-helium';
-export const TIMEOUT_MS = 20_000;
+// The light model is quick and read the sample bill correctly. The bigger one, often overloaded on the free plan,
+// steps in if the first fails. Together they stay under the page's 20 seconds.
+const MODELS = [{ model: 'gemini-3.5-flash-lite', ms: 8_000 }, { model: 'gemini-helium', ms: 11_000 }];
+const NO_SECOND_TRY = [400, 401, 403]; // A wrong key or request fails the same way on both.
 
 const readSchema = {
   type: 'object',
@@ -28,19 +31,37 @@ const LANGUAGES = {
 
 const explainPrompt = (fields, facts, language) => `Explain lines of a Karachi electricity bill to someone who finds bills confusing.
 Write in ${LANGUAGES[language]}. For each line below write one or two short sentences: what it is, and why it is on the bill.
+Use only the meaning given for the line. Say it in your own simple words and add no other facts or reasons.
 Never write a number, an amount, a percentage or a date, not even in words, and never the words rupees or percent. Never promise a saving or say what the person must pay.
-Lines: ${fields.map((name) => `${name} (${FIELDS[name].about})`).join('; ')}.
-Known facts: ${facts.length > 0 ? facts.join('; ') : 'none'}.`;
+Lines and their meaning:
+${fields.map((name) => `${name}: ${readyText(name, 'en')}`).join('\n')}
+About this bill: ${facts.length > 0 ? facts.join('; ') : 'none'}.`;
 
-export function createGemini({ apiKey, baseUrl }) {
+/** `baseUrl` and `models` are only changed by tests. */
+export function createGemini({ apiKey, baseUrl, models = MODELS }) {
   const client = new GoogleGenAI({ apiKey, ...(baseUrl && { httpOptions: { baseUrl } }) });
 
-  async function ask(input, schema) {
+  async function askModel({ model, ms }, input, schema) {
     const reply = await client.interactions.create(
-      { model: MODEL, input, store: false, response_format: { type: 'text', mime_type: 'application/json', schema } },
-      { timeout: TIMEOUT_MS, maxRetries: 0 },
+      {
+        model, input, store: false,
+        generation_config: { thinking_level: 'minimal' }, // Copying and explaining need speed, not long thinking.
+        response_format: { type: 'text', mime_type: 'application/json', schema },
+      },
+      { timeout: ms, maxRetries: 0 },
     );
     return JSON.parse(reply.output_text);
+  }
+
+  async function ask(input, schema) {
+    const [first, second] = models;
+    try {
+      return await askModel(first, input, schema);
+    } catch (err) {
+      if (NO_SECOND_TRY.includes(err?.status)) throw err;
+      console.error('Gemini: trying the second model after', err?.name, err?.status ?? '');
+      return askModel(second, input, schema);
+    }
   }
 
   return {

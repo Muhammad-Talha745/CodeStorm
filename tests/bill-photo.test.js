@@ -191,13 +191,15 @@ test('number words are found in many spellings, and plain sentences are left alo
   assert.deepEqual(ready, [], 'Too strict for normal sentences');
 });
 
-test('the real client sends what Google documents, once, and reads its answer', async () => {
+test('the real client sends what Google documents, and tries the second model only when that can help', async () => {
   const seen = [];
-  let status = 200;
+  const answers = []; // What the stand-in does next: a status, or 'silent'
   const google = createServer((req, res) => {
     let body = '';
     req.on('data', (d) => { body += d; }).on('end', () => {
       seen.push({ url: req.url, body: JSON.parse(body) });
+      const status = answers.shift() ?? 200;
+      if (status === 'silent') return;
       res.writeHead(status, { 'content-type': 'application/json' });
       res.end(JSON.stringify(status === 200
         ? { id: 'x', status: 'completed', steps: [{ type: 'model_output', content: [{ type: 'text', text: JSON.stringify({ isBill: true, units: 201 }) }] }] }
@@ -209,11 +211,22 @@ test('the real client sends what Google documents, once, and reads its answer', 
     const gemini = createGemini({ apiKey: 'not-a-real-key', baseUrl: `http://127.0.0.1:${google.address().port}` });
     assert.deepEqual(await gemini.readBill(jpeg()), { isBill: true, units: 201 });
     const { body } = seen[0];
-    assert.deepEqual([body.model, body.store, body.response_format.mime_type], ['gemini-helium', false, 'application/json']);
+    assert.deepEqual([body.model, body.store, body.response_format.mime_type], ['gemini-3.5-flash-lite', false, 'application/json']);
     assert.deepEqual(body.input[1], { type: 'image', data: jpeg().toString('base64'), mime_type: 'image/jpeg' });
-    status = 429;
-    await assert.rejects(gemini.readBill(jpeg()), (err) => err.status === 429);
-    assert.equal(seen.length, 2);
+    assert.equal(body.generation_config.thinking_level, 'minimal');
+    const used = async (...next) => {
+      seen.length = 0;
+      answers.push(...next);
+      const result = await quick.readBill(jpeg()).then((reply) => reply.units, (err) => err.status);
+      return [result, ...seen.map((s) => s.body.model)];
+    };
+    const quick = createGemini({ apiKey: 'not-a-real-key', baseUrl: `http://127.0.0.1:${google.address().port}`, models: [{ model: 'one', ms: 400 }, { model: 'two', ms: 400 }] });
+    await quietly(async () => {
+      assert.deepEqual(await used(), [201, 'one']);
+      for (const problem of [500, 503, 429, 'silent']) assert.deepEqual(await used(problem), [201, 'one', 'two'], String(problem));
+      assert.deepEqual(await used(503, 429), [429, 'one', 'two']);
+      for (const status of [400, 401, 403]) assert.deepEqual(await used(status), [status, 'one']);
+    });
   } finally {
     google.closeAllConnections();
     google.close();

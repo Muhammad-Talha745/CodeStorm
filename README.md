@@ -32,7 +32,7 @@ Open http://localhost:3000. Run the tests with `npm test`.
 - [x] Bill estimate from home appliances
 - [x] Savings list and slab warning
 - [ ] Load-shedding schedule with reminders
-- [x] Bill photo explained by Gemini (optional; the app works without it). Tested with a fake reply so far, not yet with the real Gemini
+- [x] Bill photo explained by Gemini (optional; the app works without it)
 
 The plan and API contract are in [TEAM_NOTES.md](TEAM_NOTES.md).
 
@@ -49,4 +49,4 @@ The plan and API contract are in [TEAM_NOTES.md](TEAM_NOTES.md).
 | Claude Code (Anthropic) | Planning and writing code |
 | Codex (OpenAI) | Code review and tests |
 | Antigravity (Google) | Testing the app in a browser |
-| Gemini API (Google), model `gemini-helium` | In the app: reading a bill photo and explaining its lines. All sums are done by our own code |
+| Gemini API (Google), model `gemini-3.5-flash-lite`, with `gemini-helium` as backup | In the app: reading a bill photo and explaining its lines. All sums are done by our own code |
