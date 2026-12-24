@@ -175,6 +175,34 @@ let allAreas = [];
 let currentSchedule = null;
 let countdownTimer = null;
 let browserNotifyTimer = null;
+let lastReminderStatusFn = null;
+
+function setReminderStatus(fn) {
+  lastReminderStatusFn = fn;
+  els.reminderStatus.textContent = fn ? fn() : '';
+}
+
+function ltrSpan(text) {
+  const span = document.createElement('bdi');
+  span.className = 'schedule-ltr';
+  span.dir = 'ltr';
+  span.textContent = text;
+  return span;
+}
+
+/** Replaces a placeholder token in text with an LTR-isolated <bdi> element. */
+function appendWithLtrTokens(parent, text, tokens) {
+  let remaining = text;
+  for (const token of tokens) {
+    if (!token) continue;
+    const idx = remaining.indexOf(token);
+    if (idx === -1) continue;
+    if (idx > 0) parent.append(document.createTextNode(remaining.slice(0, idx)));
+    parent.append(ltrSpan(token));
+    remaining = remaining.slice(idx + token.length);
+  }
+  if (remaining) parent.append(document.createTextNode(remaining));
+}
 
 function readStorage(key) {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -253,7 +281,8 @@ function renderMeta() {
   els.sampleTag.hidden = !isSample;
 
   if (isScheduleExpired(validTo)) {
-    els.expiredBanner.textContent = pick(T.expiredWarning(validTo));
+    els.expiredBanner.replaceChildren();
+    appendWithLtrTokens(els.expiredBanner, pick(T.expiredWarning(validTo)), [validTo]);
     els.expiredBanner.hidden = false;
   } else {
     els.expiredBanner.hidden = true;
@@ -263,7 +292,7 @@ function renderMeta() {
 
   const p1 = document.createElement('p');
   p1.className = 'schedule-meta-line';
-  p1.textContent = `${pick(T.startDate(validFrom))} ${pick(T.timesMayVary)}`;
+  appendWithLtrTokens(p1, `${pick(T.startDate(validFrom))} ${pick(T.timesMayVary)}`, [validFrom]);
   els.metaBanner.append(p1);
 
   if (isSample) {
@@ -297,16 +326,21 @@ function renderCountdownAndToday() {
     els.countdownCard.classList.add('schedule-countdown-active');
     els.countdownLabel.textContent = pick(T.cutHappeningNow);
     els.countdownTime.textContent = formatCountdown(activeCut.endUtc - now.getTime());
-    const nextSummary = nextCut
-      ? `${dayNames[nextCut.dayOfWeek]} ${formatTime12h(nextCut.start)}`
-      : '';
-    els.countdownDetail.textContent = pick(T.endsAt(formatTime12h(activeCut.end), nextSummary));
+    const endFmt = formatTime12h(activeCut.end);
+    const nextStartFmt = nextCut ? formatTime12h(nextCut.start) : '';
+    const nextSummary = nextCut ? `${dayNames[nextCut.dayOfWeek]} ${nextStartFmt}` : '';
+    els.countdownDetail.replaceChildren();
+    appendWithLtrTokens(els.countdownDetail, pick(T.endsAt(endFmt, nextSummary)), [endFmt, nextStartFmt]);
   } else if (nextCut) {
     els.countdownCard.classList.remove('schedule-countdown-active');
     els.countdownLabel.textContent = pick(T.nextCutIn);
     els.countdownTime.textContent = formatCountdown(nextCut.startUtc - now.getTime());
-    els.countdownDetail.textContent = pick(
-      T.startsAt(dayNames[nextCut.dayOfWeek], formatTime12h(nextCut.start), formatTime12h(nextCut.end), nextCut.overnight)
+    const rangeFmt = `${formatTime12h(nextCut.start)} – ${formatTime12h(nextCut.end)}`;
+    els.countdownDetail.replaceChildren();
+    appendWithLtrTokens(
+      els.countdownDetail,
+      pick(T.startsAt(dayNames[nextCut.dayOfWeek], formatTime12h(nextCut.start), formatTime12h(nextCut.end), nextCut.overnight)),
+      [rangeFmt]
     );
   } else {
     els.countdownCard.classList.remove('schedule-countdown-active');
@@ -316,7 +350,8 @@ function renderCountdownAndToday() {
   }
 
   const todayParts = getKarachiParts(now);
-  els.todayDate.textContent = `${dayNames[todayParts.dayOfWeek]}, ${todayParts.dateStr}`;
+  els.todayDate.replaceChildren();
+  appendWithLtrTokens(els.todayDate, `${dayNames[todayParts.dayOfWeek]}, ${todayParts.dateStr}`, [todayParts.dateStr]);
 
   const todayCuts = getTodayCuts(currentSchedule.slots, now);
   els.todayList.replaceChildren();
@@ -437,7 +472,7 @@ function startCountdownLoop() {
 
 async function selectArea(areaId) {
   els.loadError.hidden = true;
-  els.reminderStatus.textContent = '';
+  setReminderStatus(null);
   try {
     const res = await fetch(`/api/schedule?area=${encodeURIComponent(areaId)}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -466,20 +501,21 @@ function handleDownloadIcs() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  els.reminderStatus.textContent = pick(T.icsDownloaded(currentSchedule.validTo));
+  const validTo = currentSchedule.validTo;
+  setReminderStatus(() => pick(T.icsDownloaded(validTo)));
 }
 
 async function handleBrowserNotify() {
   if (!currentSchedule) return;
   if (typeof Notification === 'undefined') {
-    els.reminderStatus.textContent = pick(T.notifyUnsupported);
+    setReminderStatus(() => pick(T.notifyUnsupported));
     return;
   }
   const perm = Notification.permission === 'granted'
     ? 'granted'
     : await Notification.requestPermission();
   if (perm !== 'granted') {
-    els.reminderStatus.textContent = pick(T.notifyDenied);
+    setReminderStatus(() => pick(T.notifyDenied));
     return;
   }
   const mins = Number(els.alertMinutes.value) || 15;
@@ -497,7 +533,8 @@ async function handleBrowserNotify() {
     });
   }, delayMs);
 
-  els.reminderStatus.textContent = pick(T.notifySet(mins, formatTime12h(nextCut.start)));
+  const startFmt = formatTime12h(nextCut.start);
+  setReminderStatus(() => pick(T.notifySet(mins, startFmt)));
 }
 
 function renderAll() {
@@ -505,6 +542,7 @@ function renderAll() {
   updateAlertOptions();
   renderSearchResults();
   if (currentSchedule) renderSchedule();
+  if (lastReminderStatusFn) els.reminderStatus.textContent = lastReminderStatusFn();
 }
 
 async function init() {
