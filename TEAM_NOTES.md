@@ -77,7 +77,7 @@ var/    database, not in Git
 <link rel="stylesheet" href="/shared/app.css">
 <script type="module" src="/shared/layout.js"></script>
 ```
-Put the content in `<main>`. `layout.js` adds the header, menu and language button by itself.
+Put the content in `<main>`. `layout.js` adds the header, the language choice and the menu fixed at the bottom by itself. Pictures come from `/shared/icons.svg` (use `icon(name)` from `/shared/icons.js`).
 
 **API:** create `backend/schedule/index.js` with `export function createScheduleRouter({ db }) { ... }` returning an Express router. The app finds it by itself and connects it at `/api/schedule`, so `router.get('/areas')` answers `/api/schedule/areas`. JSON bodies are already read. `db` is a `node:sqlite` `DatabaseSync`; create tables with `CREATE TABLE IF NOT EXISTS schedule_...`.
 

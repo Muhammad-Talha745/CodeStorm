@@ -14,25 +14,28 @@
 <body>
   <main>
     <h1 data-en="Know your bill before it comes" data-ur="بل آنے سے پہلے جان لیں" data-roman="Bill aane se pehle jaan lein">Know your bill before it comes</h1>
-    <p data-en="For K-Electric homes in Karachi. No account needed." data-ur="کراچی میں کے الیکٹرک کے گھروں کے لیے۔ اکاؤنٹ کی ضرورت نہیں۔" data-roman="Karachi mein K-Electric ke gharon ke liye. Account ki zaroorat nahi.">For K-Electric homes in Karachi. No account needed.</p>
-    <p><a class="btn" href="/bill/" data-en="Estimate your bill" data-ur="بل کا اندازہ لگائیں" data-roman="Bill ka andaza lagayein">Estimate your bill</a></p>
+
+    <div class="home-links">
+      <a class="home-main" href="/bill/"><svg class="icon" aria-hidden="true"><use href="/shared/icons.svg#bill"/></svg><span data-en="How much will my bill be?" data-ur="میرا بل کتنا آئے گا؟" data-roman="Mera bill kitna aayega?">How much will my bill be?</span></a>
+      <a href="/savings/"><svg class="icon" aria-hidden="true"><use href="/shared/icons.svg#save"/></svg><span data-en="How can I save money?" data-ur="میں پیسے کیسے بچاؤں؟" data-roman="Main paise kaise bachaun?">How can I save money?</span></a>
+      <a href="/schedule/" data-needs="scheduleEnabled" hidden><svg class="icon" aria-hidden="true"><use href="/shared/icons.svg#cut"/></svg><span data-en="When will my power go?" data-ur="میری بجلی کب جائے گی؟" data-roman="Meri bijli kab jayegi?">When will my power go?</span></a>
+      <a href="/photo/"><svg class="icon" aria-hidden="true"><use href="/shared/icons.svg#photo"/></svg><span data-en="Explain my bill" data-ur="میرا بل سمجھائیں" data-roman="Mera bill samjhayein">Explain my bill</span></a>
+    </div>
 
     <section id="jump-section">
-      <h2 data-en="Why one unit matters" data-ur="ایک یونٹ کیوں اہم ہے" data-roman="Ek unit kyun ahem hai">Why one unit matters</h2>
+      <h2 id="jump-title"></h2>
       <div id="jump"></div>
-      <p class="quiet" data-en="Estimates for a 2 kW connection. Time-of-use meters are not covered." data-ur="2 کلو واٹ کنکشن کا اندازہ۔ ٹائم آف یوز میٹر شامل نہیں۔" data-roman="2 kW connection ka andaza. Time-of-use meter shamil nahi.">Estimates for a 2 kW connection. Time-of-use meters are not covered.</p>
+      <p class="quiet" data-en="Estimate for a small home that used 200 units or less in each of the last 6 months." data-ur="ایسے چھوٹے گھر کا اندازہ جس نے پچھلے 6 مہینوں میں ہر ماہ 200 یا کم یونٹ استعمال کیے۔" data-roman="Aise chhotay ghar ka andaza jis ne pichlay 6 mahinon mein har mah 200 ya kam units istemal kiye.">Estimate for a small home that used 200 units or less in each of the last 6 months.</p>
     </section>
 
-    <section class="home-links">
-      <h2 data-en="Have a bill in your hand?" data-ur="بل ہاتھ میں ہے؟" data-roman="Bill haath mein hai?">Have a bill in your hand?</h2>
-      <a class="btn btn-secondary" href="/photo/" data-en="Understand your bill" data-ur="اپنا بل سمجھیں" data-roman="Apna bill samjhein">Understand your bill</a>
-    </section>
-
-    <section class="home-links">
-      <h2 data-en="Load-shedding times" data-ur="لوڈ شیڈنگ کے اوقات" data-roman="Load-shedding ke auqaat">Load-shedding times</h2>
-      <a class="btn btn-secondary" href="/schedule/" data-needs="scheduleEnabled" hidden data-en="Find your area" data-ur="اپنا علاقہ تلاش کریں" data-roman="Apna ilaqa talash karein">Find your area</a>
-      <p class="quiet" data-until="scheduleEnabled" data-en="Coming soon" data-ur="جلد آ رہا ہے" data-roman="Jald aa raha hai">Coming soon</p>
-    </section>
+    <details class="more">
+      <summary data-en="Learn more" data-ur="مزید جانیں" data-roman="Mazeed jaanein">Learn more</summary>
+      <h2 data-en="What is a unit?" data-ur="یونٹ کیا ہے؟" data-roman="Unit kya hai?">What is a unit?</h2>
+      <p data-en="Your meter counts electricity in units. A 1,000 watt iron uses 1 unit in one hour." data-ur="میٹر بجلی کو یونٹ میں گنتا ہے۔ 1,000 واٹ کی استری ایک گھنٹے میں 1 یونٹ استعمال کرتی ہے۔" data-roman="Meter bijli ko units mein ginta hai. 1,000 watt ki istri ek ghantay mein 1 unit istemal karti hai.">Your meter counts electricity in units. A 1,000 watt iron uses 1 unit in one hour.</p>
+      <div id="jump-other"></div>
+      <h2 data-en="About these estimates" data-ur="ان اندازوں کے بارے میں" data-roman="In andazon ke baare mein">About these estimates</h2>
+      <p data-en="They are for K-Electric homes in Karachi with a 2 kW connection. Time-of-use meters, which charge more at busy hours, are not covered. You do not need an account." data-ur="یہ کراچی میں کے الیکٹرک کے 2 کلو واٹ کنکشن والے گھروں کے لیے ہیں۔ ٹائم آف یوز میٹر، جن کا ریٹ مصروف اوقات میں زیادہ ہوتا ہے، شامل نہیں۔ اکاؤنٹ کی ضرورت نہیں۔" data-roman="Yeh Karachi mein K-Electric ke 2 kW connection walay gharon ke liye hain. Time-of-use meter, jin ka rate masroof auqaat mein zyada hota hai, shamil nahi. Account ki zaroorat nahi.">They are for K-Electric homes in Karachi with a 2 kW connection. Time-of-use meters, which charge more at busy hours, are not covered. You do not need an account.</p>
+    </details>
   </main>
 </body>
 </html>

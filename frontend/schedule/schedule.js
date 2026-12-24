@@ -25,11 +25,7 @@ const DAYS = {
 };
 
 const T = {
-  searchPlaceholder: {
-    en: 'Type feeder or grid name (e.g. Airport, Korangi, Baldia)',
-    roman: 'Feeder ya grid ka naam likhein (jaise Airport, Korangi, Baldia)',
-    ur: 'فیڈر یا گرڈ کا نام لکھیں',
-  },
+  searchPlaceholder: { en: 'For example: Korangi', roman: 'Jaise: Korangi', ur: 'جیسے: Korangi' },
   typeInEnglish: {
     en: 'Please type the name in English letters (for example: Korangi, Airport, Baldia).',
     roman: 'Barah-e-karam naam English huroof mein likhein (maslan: Korangi, Airport, Baldia).',
@@ -51,14 +47,14 @@ const T = {
     ur: `گرڈ: ${grid}`,
   }),
   startDate: (date) => ({
-    en: `Schedule effective from ${date}.`,
+    en: `This schedule started on ${date}.`,
     roman: `Yeh schedule ${date} se laagu hai.`,
     ur: `یہ شیڈول ${date} سے نافذ ہے۔`,
   }),
   timesMayVary: {
-    en: 'Actual load-shedding times may vary due to faults or grid conditions.',
-    roman: 'Fault ya grid ki surat-e-haal ki wajah se asal waqt mein farq aa sakta hai.',
-    ur: 'فنی خرابی یا گرڈ کی صورتحال کے باعث اصل اوقات میں تبدیلی ہو سکتی ہے۔',
+    en: 'Real times can change.',
+    roman: 'Asal waqt badal sakta hai.',
+    ur: 'اصل وقت بدل سکتا ہے۔',
   },
   checkKeLink: {
     en: 'Check K-Electric for a newer schedule',
@@ -76,19 +72,21 @@ const T = {
     ur: 'یہ صرف جانچ کے لیے نمونہ ڈیٹا ہے، اصل کے الیکٹرک اوقات نہیں۔',
   },
   cutHappeningNow: {
-    en: 'Scheduled power cut right now',
-    roman: 'Abhi load-shedding ka waqt hai',
-    ur: 'اس وقت لوڈ شیڈنگ کا وقت ہے',
+    en: 'Power cut time now',
+    roman: 'Abhi bijli band hone ka waqt hai',
+    ur: 'ابھی بجلی بند ہونے کا وقت ہے',
   },
-  nextCutIn: {
-    en: 'Next scheduled cut in',
-    roman: 'Agli load-shedding mein baqi waqt',
-    ur: 'اگلی لوڈ شیڈنگ میں باقی وقت',
-  },
-  endsAt: (time, nextInfo) => ({
-    en: `Scheduled until ${time}.${nextInfo ? ` Next cut: ${nextInfo}.` : ''}`,
-    roman: `${time} tak scheduled hai.${nextInfo ? ` Agli cut: ${nextInfo}.` : ''}`,
-    ur: `${time} تک متوقع ہے۔${nextInfo ? ` اگلی کٹوتی: ${nextInfo}۔` : ''}`,
+  nextCut: { en: 'Next power cut', roman: 'Agli baar bijli jayegi', ur: 'اگلی بار بجلی جائے گی' },
+  startsIn: { en: 'Starts in', roman: 'Baqi waqt', ur: 'باقی وقت' },
+  endsIn: { en: 'Should end in', roman: 'Khatam hone mein baqi waqt', ur: 'ختم ہونے میں باقی وقت' },
+  until: (time) => ({ en: `Until ${time}`, roman: `${time} tak`, ur: `${time} تک` }),
+  afterThat: (nextInfo) => ({ en: `Next one: ${nextInfo}`, roman: `Agli baar: ${nextInfo}`, ur: `اگلی بار: ${nextInfo}` }),
+  today: { en: 'Today', roman: 'Aaj', ur: 'آج' },
+  tomorrow: { en: 'Tomorrow', roman: 'Kal', ur: 'کل' },
+  alertNote: (m) => ({
+    en: `Once added, your phone reminds you ${m} minutes before each cut.`,
+    roman: `Shamil karne ke baad phone har baar ${m} minute pehle yaad dilayega.`,
+    ur: `شامل کرنے کے بعد فون ہر بار ${m} منٹ پہلے یاد دلائے گا۔`,
   }),
   startsAt: (dayName, start, end, overnight) => ({
     en: `${dayName}, ${start} – ${end}${overnight ? ' (next day)' : ''}`,
@@ -131,13 +129,13 @@ const T = {
       : 'کیلنڈر فائل ڈاؤن لوڈ ہو گئی۔ 4 ہفتوں تک ہر ہفتے دہرائی جائے گی۔',
   }),
   notifyUnsupported: {
-    en: 'Browser alerts are not supported here. Use "Add to calendar (.ics)" instead.',
-    roman: 'Yahan browser alert support nahi hai. "Calendar mein add karein (.ics)" istemal karein.',
+    en: 'Alerts do not work in this browser. Use "Add to calendar" instead.',
+    roman: 'Is browser mein alert nahi chalta. "Calendar mein add karein" istemal karein.',
     ur: 'یہاں براؤزر الرٹ دستیاب نہیں ہے۔ اس کے بجائے کیلنڈر میں شامل کریں۔',
   },
   notifyDenied: {
-    en: 'Browser notifications were blocked. Use "Add to calendar (.ics)" instead.',
-    roman: 'Browser notifications block hain. "Calendar mein add karein (.ics)" istemal karein.',
+    en: 'Alerts are blocked in this browser. Use "Add to calendar" instead.',
+    roman: 'Is browser mein alert block hain. "Calendar mein add karein" istemal karein.',
     ur: 'براؤزر نوٹیفکیشن بند ہیں۔ اس کے بجائے کیلنڈر میں شامل کریں۔',
   },
   notifySet: (mins, time) => ({
@@ -154,6 +152,7 @@ const T = {
 
 const els = {
   search: document.getElementById('area-search'),
+  feederHelp: document.getElementById('feeder-help'),
   clearSearch: document.getElementById('clear-search'),
   searchStatus: document.getElementById('search-status'),
   emptyResult: document.getElementById('empty-result'),
@@ -168,6 +167,10 @@ const els = {
   countdownCard: document.getElementById('countdown-card'),
   countdownLabel: document.getElementById('countdown-label'),
   countdownTime: document.getElementById('countdown-time'),
+  countdownWhen: document.getElementById('countdown-when'),
+  countdownLeft: document.getElementById('countdown-left'),
+  alertNote: document.getElementById('alert-note'),
+  notifyStatus: document.getElementById('notify-status'),
   countdownDetail: document.getElementById('countdown-detail'),
   todayDate: document.getElementById('today-date'),
   todayList: document.getElementById('today-list'),
@@ -187,6 +190,7 @@ let browserNotifyTimer = null;
 let selectRequestSeq = 0;
 let selectController = null;
 let lastReminderStatusFn = null;
+let statusBox = null; // Where the last reminder message is shown: beside the button that was pressed.
 
 function cancelBrowserNotify() {
   if (browserNotifyTimer) {
@@ -195,9 +199,12 @@ function cancelBrowserNotify() {
   }
 }
 
-function setReminderStatus(fn) {
+function setReminderStatus(fn, box = els.reminderStatus) {
   lastReminderStatusFn = fn;
-  els.reminderStatus.textContent = fn ? fn() : '';
+  statusBox = box;
+  els.reminderStatus.textContent = '';
+  els.notifyStatus.textContent = '';
+  if (fn) box.textContent = fn();
 }
 
 function ltrSpan(text) {
@@ -232,12 +239,14 @@ function writeStorage(key, value) {
 
 function formatCountdown(ms) {
   const { days, hours, minutes, seconds } = formatDurationParts(ms);
-  const lang = getLang();
+  const words = {
+    en: ['days', 'hr', 'min', 'sec'], roman: ['din', 'ghantay', 'min', 'sec'], ur: ['دن', 'گھنٹے', 'منٹ', 'سیکنڈ'],
+  }[getLang()];
   const parts = [];
-  if (days > 0) parts.push(lang === 'ur' ? `${days} دن` : `${days}d`);
-  if (hours > 0 || days > 0) parts.push(lang === 'ur' ? `${hours} گھنٹے` : `${hours}h`);
-  parts.push(lang === 'ur' ? `${minutes} منٹ` : `${minutes}m`);
-  if (days === 0) parts.push(lang === 'ur' ? `${seconds} سیکنڈ` : `${seconds}s`);
+  if (days > 0) parts.push(`${days} ${days === 1 && getLang() === 'en' ? 'day' : words[0]}`);
+  if (hours > 0 || days > 0) parts.push(`${hours} ${words[1]}`);
+  parts.push(`${minutes} ${words[2]}`);
+  if (days === 0) parts.push(`${seconds} ${words[3]}`);
   return parts.join(' ');
 }
 
@@ -250,6 +259,13 @@ function updateAlertOptions() {
   for (const opt of els.alertMinutes.options) {
     opt.textContent = pick(T.minutesBefore(opt.value));
   }
+  els.alertNote.textContent = pick(T.alertNote(els.alertMinutes.value));
+}
+
+/** The schedule steps aside while someone is searching, so there is one thing to look at. */
+function updateView() {
+  els.scheduleView.hidden = !currentSchedule || els.search.value.trim() !== '';
+  els.feederHelp.hidden = !els.scheduleView.hidden;
 }
 
 function renderSearchResults() {
@@ -258,6 +274,13 @@ function renderSearchResults() {
 
   els.areaResults.replaceChildren();
   els.emptyResult.hidden = true;
+  updateView();
+
+  // Nothing but the search box until the person types.
+  if (!q.trim()) {
+    els.searchStatus.textContent = '';
+    return;
+  }
 
   if (!areasLoaded) {
     els.searchStatus.textContent = els.loadError.hidden ? pick(T.loadingAreas) : '';
@@ -266,7 +289,7 @@ function renderSearchResults() {
 
   const matches = filterAreas(allAreas, q);
 
-  if (q.trim() && matches.length === 0) {
+  if (matches.length === 0) {
     els.searchStatus.textContent = '';
     if (URDU_SCRIPT_RE.test(q)) {
       els.emptyResult.replaceChildren();
@@ -299,7 +322,7 @@ function renderSearchResults() {
     btn.type = 'button';
     btn.className = 'schedule-area-btn';
     btn.setAttribute('aria-pressed', String(currentSchedule?.area.id === area.id));
-    btn.addEventListener('click', () => selectArea(area.id));
+    btn.addEventListener('click', () => selectArea(area.id, true));
 
     const nameEl = document.createElement('span');
     nameEl.className = 'schedule-area-name';
@@ -359,6 +382,15 @@ function renderMeta() {
   }
 }
 
+/** "Today", "Tomorrow" or the name of the day a cut starts on, in Karachi. */
+function dayLabel(cut, now) {
+  const dateOf = (ms) => getKarachiParts(new Date(ms)).dateStr;
+  const starts = dateOf(cut.startUtc);
+  if (starts === dateOf(now.getTime())) return pick(T.today);
+  if (starts === dateOf(now.getTime() + 24 * 60 * 60 * 1000)) return pick(T.tomorrow);
+  return (DAYS[getLang()] ?? DAYS.en)[cut.dayOfWeek];
+}
+
 function renderCountdownAndToday() {
   if (!currentSchedule) return;
   const now = new Date();
@@ -369,26 +401,29 @@ function renderCountdownAndToday() {
   if (activeCut) {
     els.countdownCard.classList.add('schedule-countdown-active');
     els.countdownLabel.textContent = pick(T.cutHappeningNow);
+    els.countdownLeft.textContent = pick(T.endsIn);
     els.countdownTime.textContent = formatCountdown(activeCut.endUtc - now.getTime());
     const endFmt = formatTime12h(activeCut.end);
     const nextStartFmt = nextCut ? formatTime12h(nextCut.start) : '';
-    const nextSummary = nextCut ? `${dayNames[nextCut.dayOfWeek]} ${nextStartFmt}` : '';
+    const nextSummary = nextCut ? `${dayLabel(nextCut, now)} ${nextStartFmt}` : '';
+    els.countdownWhen.replaceChildren();
+    appendWithLtrTokens(els.countdownWhen, pick(T.until(endFmt)), [endFmt]);
     els.countdownDetail.replaceChildren();
-    appendWithLtrTokens(els.countdownDetail, pick(T.endsAt(endFmt, nextSummary)), [endFmt, nextStartFmt]);
+    if (nextCut) appendWithLtrTokens(els.countdownDetail, pick(T.afterThat(nextSummary)), [nextStartFmt]);
   } else if (nextCut) {
     els.countdownCard.classList.remove('schedule-countdown-active');
-    els.countdownLabel.textContent = pick(T.nextCutIn);
+    els.countdownLabel.textContent = pick(T.nextCut);
+    els.countdownLeft.textContent = pick(T.startsIn);
     els.countdownTime.textContent = formatCountdown(nextCut.startUtc - now.getTime());
-    const rangeFmt = `${formatTime12h(nextCut.start)} – ${formatTime12h(nextCut.end)}`;
+    const [startFmt, endFmt] = [formatTime12h(nextCut.start), formatTime12h(nextCut.end)];
     els.countdownDetail.replaceChildren();
-    appendWithLtrTokens(
-      els.countdownDetail,
-      pick(T.startsAt(dayNames[nextCut.dayOfWeek], formatTime12h(nextCut.start), formatTime12h(nextCut.end), nextCut.overnight)),
-      [rangeFmt]
-    );
+    els.countdownWhen.replaceChildren();
+    appendWithLtrTokens(els.countdownWhen, pick(T.startsAt(dayLabel(nextCut, now), startFmt, endFmt, nextCut.overnight)), [startFmt, endFmt]);
   } else {
     els.countdownCard.classList.remove('schedule-countdown-active');
     els.countdownLabel.textContent = '';
+    els.countdownWhen.textContent = '';
+    els.countdownLeft.textContent = '';
     els.countdownTime.textContent = '—';
     els.countdownDetail.textContent = pick(T.timesMayVary);
   }
@@ -496,11 +531,8 @@ function renderWeekly() {
 }
 
 function renderSchedule() {
-  if (!currentSchedule) {
-    els.scheduleView.hidden = true;
-    return;
-  }
-  els.scheduleView.hidden = false;
+  updateView();
+  if (!currentSchedule) return;
   els.selectedAreaName.replaceChildren();
   if (getLang() === 'ur' && currentSchedule.area.nameUr) {
     els.selectedAreaName.textContent = currentSchedule.area.nameUr;
@@ -520,7 +552,9 @@ function startCountdownLoop() {
   countdownTimer = setInterval(renderCountdownAndToday, 1000);
 }
 
-async function selectArea(areaId) {
+/** `byHand` is true when the person tapped a result, not when the saved feeder opens by itself. */
+async function selectArea(areaId, byHand = false) {
+  const typed = els.search.value;
   const reqId = ++selectRequestSeq;
   selectController?.abort();
   selectController = new AbortController();
@@ -545,10 +579,15 @@ async function selectArea(areaId) {
 
     currentSchedule = data;
     writeStorage(STORAGE_AREA, areaId);
+    // Put the list away, unless they have started another search.
+    if (byHand && els.search.value === typed) els.search.value = '';
     renderSearchResults();
     renderSchedule();
     startCountdownLoop();
-    els.scheduleView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (byHand && !els.scheduleView.hidden) {
+      els.selectedAreaName.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
   } catch (err) {
     if (err?.name === 'AbortError' || reqId !== selectRequestSeq) return;
     currentSchedule = null;
@@ -585,7 +624,7 @@ async function handleBrowserNotify() {
   const schedule = currentSchedule;
   if (!schedule) return;
   if (IS_ANDROID || typeof Notification === 'undefined') {
-    setReminderStatus(() => pick(T.notifyUnsupported));
+    setReminderStatus(() => pick(T.notifyUnsupported), els.notifyStatus);
     return;
   }
   let perm;
@@ -596,11 +635,11 @@ async function handleBrowserNotify() {
     if (schedule !== currentSchedule) return;
   } catch {
     if (schedule !== currentSchedule) return;
-    setReminderStatus(() => pick(T.notifyUnsupported));
+    setReminderStatus(() => pick(T.notifyUnsupported), els.notifyStatus);
     return;
   }
   if (perm !== 'granted') {
-    setReminderStatus(() => pick(T.notifyDenied));
+    setReminderStatus(() => pick(T.notifyDenied), els.notifyStatus);
     return;
   }
   const mins = Number(els.alertMinutes.value) || 15;
@@ -625,11 +664,11 @@ async function handleBrowserNotify() {
         body: `${startFmt} – ${endFmt} (${areaGrid})`,
       });
     } catch {
-      setReminderStatus(() => pick(T.notifyUnsupported));
+      setReminderStatus(() => pick(T.notifyUnsupported), els.notifyStatus);
     }
   }, delayMs);
 
-  setReminderStatus(() => pick(T.notifySet(mins, startFmt)));
+  setReminderStatus(() => pick(T.notifySet(mins, startFmt)), els.notifyStatus);
 }
 
 function renderAll() {
@@ -637,7 +676,7 @@ function renderAll() {
   updateAlertOptions();
   renderSearchResults();
   if (currentSchedule) renderSchedule();
-  if (lastReminderStatusFn) els.reminderStatus.textContent = lastReminderStatusFn();
+  if (lastReminderStatusFn) statusBox.textContent = lastReminderStatusFn();
 }
 
 async function init() {
@@ -654,6 +693,7 @@ async function init() {
   });
   els.alertMinutes.addEventListener('change', () => {
     writeStorage(STORAGE_ALERT, els.alertMinutes.value);
+    updateAlertOptions();
   });
   if (IS_ANDROID || typeof Notification === 'undefined') {
     els.browserNotify.hidden = true;
