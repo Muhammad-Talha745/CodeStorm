@@ -122,7 +122,7 @@ function start(tariff, { appliances, sample }) {
     clearDraft(target, field);
     if (isValid(field, value)) target[field] = value;
     else drafts.set(target, { ...drafts.get(target), [field]: input.value });
-    input.setAttribute('aria-invalid', String(drafts.get(target)?.[field] !== undefined));
+    input.setAttribute('aria-invalid', String(isWrong(target, field)));
     changed();
   }
 
@@ -155,13 +155,18 @@ function start(tariff, { appliances, sample }) {
     if (!row) {
       const { watts, hours } = byId.get(id);
       home.items.push({ id, watts, count: 1, hours });
+    } else if (isWrong(row, 'count')) {
+      // Only the person knows what they meant, so take them to the number to put right.
+      $('items').children[home.items.indexOf(row)].querySelector('input').focus();
+      return;
     } else {
       row.count = stepped('count', row.count, true);
-      clearDraft(row, 'count');
     }
     renderItems();
     changed();
   }
+
+  const isWrong = (target, field) => drafts.get(target)?.[field] !== undefined;
 
   function clearDraft(target, field) {
     const { [field]: _, ...others } = drafts.get(target) ?? {};
@@ -185,6 +190,7 @@ function start(tariff, { appliances, sample }) {
       const button = el('button', { type: 'button', className: 'bill-step' }, icon(up ? 'plus' : 'minus'));
       button.setAttribute('aria-label', `${name}: ${pick(T[field])}, ${pick(up ? T.more : T.less)}`);
       button.addEventListener('click', () => {
+        if (button.getAttribute('aria-disabled') === 'true') return;
         input.value = stepped(field, item[field], up);
         readNumber(input, field, item);
         update();
@@ -192,10 +198,12 @@ function start(tariff, { appliances, sample }) {
       return button;
     });
     const update = () => {
-      less.setAttribute('aria-disabled', String(item[field] <= LIMITS[field].min));
-      more.setAttribute('aria-disabled', String(item[field] >= LIMITS[field].max));
+      // There is nothing sensible to count from until a wrong number is put right.
+      const wrong = isWrong(item, field);
+      less.setAttribute('aria-disabled', String(wrong || item[field] <= LIMITS[field].min));
+      more.setAttribute('aria-disabled', String(wrong || item[field] >= LIMITS[field].max));
       // "0.25" hours means little to most people, so say it in minutes too.
-      const short = field === 'hours' && item.hours > 0 && item.hours < 1;
+      const short = !wrong && field === 'hours' && item.hours > 0 && item.hours < 1;
       hint.replaceChildren(...(short ? fill(T.minutes, { n: Math.round(item.hours * 60) }) : []));
     };
     input.addEventListener('input', update);
@@ -225,7 +233,7 @@ function start(tariff, { appliances, sample }) {
         changed();
         $('items').children[index + 1].querySelector('input').focus();
       });
-      const details = el('details', { className: 'bill-details', open: opened.has(item) || drafts.get(item)?.watts !== undefined },
+      const details = el('details', { className: 'bill-details', open: opened.has(item) || isWrong(item, 'watts') },
         el('summary', { textContent: pick(T.details) }),
         el('label', { className: 'field' }, el('span', { textContent: pick(T.watts) }), numberInput(item, 'watts', name)), another);
       details.addEventListener('toggle', () => (details.open ? opened.add(item) : opened.delete(item)));
@@ -262,11 +270,12 @@ function start(tariff, { appliances, sample }) {
     $('exact-section').hidden = isEmpty && !wrong;
     if (drafts.has(home)) $('exact').open = true;
     $('items').querySelectorAll('.bill-item-units').forEach((node, i) =>
-      node.replaceChildren(...fill(T.unitsUsed, { n: Number(itemUnits(home.items[i], home.days).toFixed(1)) })));
+      node.replaceChildren(...(drafts.has(home.items[i]) ? [] : fill(T.unitsUsed, { n: Number(itemUnits(home.items[i], home.days).toFixed(1)) }))));
     for (const tile of $('tiles').children) {
-      const n = home.items.reduce((sum, item) => sum + (item.id === tile.dataset.id ? item.count : 0), 0);
+      const rows = home.items.filter((item) => item.id === tile.dataset.id);
+      const n = rows.reduce((sum, item) => sum + item.count, 0);
       tile.classList.toggle('bill-tile-on', n > 0);
-      tile.lastElementChild.replaceChildren(...(n > 0 ? fill(T.added, { n }) : []));
+      tile.lastElementChild.replaceChildren(...(n > 0 && !rows.some((item) => isWrong(item, 'count')) ? fill(T.added, { n }) : []));
     }
     renderUsing();
 
