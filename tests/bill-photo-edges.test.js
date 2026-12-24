@@ -76,6 +76,23 @@ test('explanations fall back for zero, compound number words and currency symbol
   assert.deepEqual(accepted, []);
 });
 
+test('the default photo limit stops request 11 and leaves explanations available', async t => {
+  let reads = 0;
+  const post = await fakeApi(t, {
+    readBill: async () => { reads++; return { isBill: true, units: 1 }; },
+    explain: async () => ({}),
+  });
+  for (let i = 1; i <= 11; i++) {
+    const response = await post('bill-photo', jpeg);
+    assert.equal(response.status, i === 11 ? 429 : 200);
+    await response.json();
+  }
+  assert.equal(reads, 10);
+  const response = await post('bill-explain', JSON.stringify({ numbers: { units: 1 }, language: 'en' }), 'application/json');
+  assert.equal(response.status, 200);
+  await response.json();
+});
+
 test('the explanation limit stops request 121 before calling the provider', async t => {
   let calls = 0;
   const post = await fakeApi(t, { explain: async () => { calls++; return {}; } });
