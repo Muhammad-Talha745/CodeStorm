@@ -1,7 +1,7 @@
 # Bijli Buddy: plan and contract
 
 CodeStorm Karachi, Task 5: "a home energy helper that saves time and money." This replaces Mehfooz.
-**Status:** plan approved by the human on 2026-12-24. Features 1 to 3 are done. Next: 4, go online with https.
+**Status:** plan approved by the human on 2026-12-24. Features 1 to 6 are done. Next: 7, polish.
 
 ## Build order
 
@@ -10,9 +10,9 @@ CodeStorm Karachi, Task 5: "a home energy helper that saves time and money." Thi
 | 1 | Basic app, README, pushed early | `npm install` and `npm start` work; the teammate can start | Claude | (done)
 | 2 | Bill estimate | Appliances give units and a full bill, line by line | Claude | (done, both approved)
 | 3 | Savings and slab warning | Changes ranked in rupees; warning shows the next and previous slab | Claude (done, both approved) |
-| 4 | Online with https | Opens on a phone (the human chooses the host) | Claude |
-| 5 | Join the schedule | Areas, times and reminders work inside the app | Teammate, then Claude |
-| 6 | Bill photo (bonus) | Numbers are shown, corrected, then explained | Claude |
+| 4 | Online with https | Opens on a phone (the human chooses the host) | Claude (done, Cloudflare Quick Tunnel) |
+| 5 | Join the schedule | Areas, times and reminders work inside the app | Teammate, then Claude (done, both approved) |
+| 6 | Bill photo (bonus) | Numbers are shown, corrected, then explained | Claude (done, both approved) |
 | 7 | Polish | Both reviewers say `APPROVED` on the whole app | All |
 
 **Tech:** Node 22.13+, Express, built-in `node:sqlite`, plain HTML/CSS/JS. Gemini SDK `@google/genai`, model `gemini-3.5-flash-lite` with `gemini-3.1-flash-lite` as backup, minimal thinking, `store: false` (Google docs, 2026-12-25). The key is in `.env` on the server only.
